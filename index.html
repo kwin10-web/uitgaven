@@ -87,6 +87,12 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
   .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chips .hint { font-size: 12px; color: var(--muted); align-self: center; }
+  .chips mark { background: rgba(181,69,45,.16); color: inherit; border-radius: 3px; }
+  .catsel { display: flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; border-radius: 12px; padding: 9px 10px 9px 14px; font-weight: 600; }
+  .catsel span { flex: 1; }
+  .catsel button { border: 0; background: rgba(255,255,255,.15); color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+  #catq { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; font: 16px var(--sans); width: 100%; }
   .acts { display: flex; gap: 8px; margin-top: 2px; }
   .go { flex: 1; border: 0; border-radius: 14px; padding: 14px; background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
   .go:disabled { opacity: .45; }
@@ -148,7 +154,10 @@
     </div>
     <div class="amt uit" id="amt"><span>€</span><input id="bedrag" inputmode="decimal" placeholder="0,00" aria-label="Bedrag"></div>
     <div class="fld"><label for="wie">Aan / van</label><input id="wie" list="wies" placeholder="Winkel, persoon…" enterkeyhint="next"><datalist id="wies"></datalist></div>
-    <div class="fld"><label>Categorie</label><div class="chips" id="cats"></div></div>
+    <div class="fld"><label for="catq">Categorie</label>
+      <div class="catsel" id="catsel" hidden><span id="catcur"></span><button type="button" id="catx" aria-label="Andere categorie">✕</button></div>
+      <input id="catq" type="search" placeholder="Zoek een categorie…" autocomplete="off" enterkeyhint="done">
+      <div class="chips" id="cats"></div></div>
     <div class="fld"><label>Betaald met</label><div class="chips" id="stats"></div></div>
     <div class="two">
       <div class="fld"><label for="datum">Datum</label><input type="date" id="datum"></div>
@@ -350,11 +359,27 @@ function chips(box, lijst, cur, kies, max) {
   });
   if (veel) { const b = el('button', '', `+ ${l.length - max}`); b.type = 'button'; b.onclick = () => { box._alles = true; chips(box, lijst, cur, kies, max); }; box.append(b); }
 }
+const normC = s => zonder(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// categorie: zoeken, met je meest gebruikte er al onder (zonder zoekterm)
+function vulCats() {
+  const i = S.info || {}, tel = i.catTel || {}, q = normC($('#catq').value.trim());
+  const cats = [...new Set(i.cats || [])].sort((a, b) => (tel[b] || 0) - (tel[a] || 0) || a.localeCompare(b));
+  $('#catsel').hidden = !F.cat; $('#catcur').textContent = F.cat;
+  $('#catq').hidden = !!F.cat; 
+  const box = $('#cats'); box.innerHTML = '';
+  if (F.cat) return;
+  const lijst = q ? cats.filter(c => normC(c).includes(q)).sort((a, b) => (normC(a).startsWith(q) ? 0 : 1) - (normC(b).startsWith(q) ? 0 : 1)) : cats.slice(0, 6);
+  lijst.slice(0, q ? 12 : 6).forEach(c => {
+    const b = el('button', '', c); b.type = 'button';
+    b.onclick = () => { F.cat = c; $('#catq').value = ''; vulCats(); };
+    box.append(b);
+  });
+  if (q && !lijst.length) box.append(el('span', 'hint', 'Geen categorie gevonden'));
+  else if (!q && cats.length > 6) box.append(el('span', 'hint', `meest gebruikt · typ om alle ${cats.length} te zoeken`));
+}
 function vulKeuzes() {
   const i = S.info || {};
-  const tel = i.catTel || {};
-  const cats = (i.cats || []).slice().sort((a, b) => (tel[b] || 0) - (tel[a] || 0));
-  chips($('#cats'), cats, F.cat, v => { F.cat = v; vulKeuzes(); }, 10);
+  vulCats();
   const st = (i.status || []).filter(s => s.toLowerCase() !== 'pending' || F.status === s);
   chips($('#stats'), st, F.status, v => { F.status = v; vulKeuzes(); });
 }
@@ -372,7 +397,6 @@ function zetSoort(s) {
 }
 function openForm(r) {
   const f = $('#frm'); f.reset();
-  $('#cats')._alles = false;
   F.rij = r && !r.wacht ? r.rij : null; F.was = r && !r.wacht ? { wie: r.wie, bedrag: r.bedrag } : null;
   F.cat = r ? r.cat || '' : ''; F.status = r ? r.status || '' : ((S.info && S.info.status || [])[0] || '');
   if (r && r.wacht) { toast('Wacht nog op internet'); return; }
@@ -403,6 +427,9 @@ $('#wie').addEventListener('change', () => {
   if (w) { if (w.cat) F.cat = w.cat; if (w.status) F.status = w.status; vulKeuzes(); }
 });
 $('#datum').addEventListener('change', () => vulTabs($('#datum').value));
+$('#catq').addEventListener('input', vulCats);
+$('#catq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#cats button'); if (b) b.click(); } });
+$('#catx').onclick = () => { F.cat = ''; vulCats(); $('#catq').focus(); };
 $('#soort').onclick = e => { const b = e.target.closest('button'); if (b) zetSoort(b.dataset.s); };
 $('#sluit').onclick = () => $('#dlg').close();
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
