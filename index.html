@@ -2,16 +2,492 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3efe8">
 <title>Uitgaven</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1d1b18; color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 24px; }
-  h1 { font: 700 34px Georgia, serif; margin: 0 0 6px; }
-  p { color: rgba(255,255,255,.6); margin: 0; }
+  :root {
+    --ink: #1d1b18; --muted: #7a7166; --paper: #f3efe8; --card: #fffdf9; --line: rgba(0,0,0,.08);
+    --out: #b5452d; --in: #2f7a4b; --accent: #1d1b18; --chip: rgba(0,0,0,.05);
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); }
+  body { padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: inherit; }
+  main { width: min(640px, 100%); margin: 0 auto; padding: 14px 14px 0; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; align-items: center; gap: 8px; margin: 4px 2px 12px; }
+  header h1 { font: 700 26px var(--serif); margin: 0; flex: 1; }
+  .ib { border: 0; background: var(--chip); border-radius: 99px; height: 38px; min-width: 38px; padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink); }
+  .ib:hover { background: rgba(0,0,0,.09); }
+  .off { width: 10px; height: 10px; border-radius: 50%; background: #d4402b; display: inline-block; }
+
+  .nav { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .nav .cur { flex: 1; text-align: center; font: 600 18px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav select { border: 0; background: var(--chip); border-radius: 99px; height: 38px; padding: 0 10px; font: 600 14px var(--sans); width: 46px; appearance: none; text-align: center; cursor: pointer; }
+  .nav select.on { width: auto; max-width: 40%; background: var(--ink); color: #fff; }
+
+  .card { background: var(--card); border-radius: 18px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 12px; }
+  .tot { display: flex; gap: 10px; }
+  .tot > div { flex: 1; }
+  .tot small { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .tot b { font: 700 24px var(--sans); font-variant-numeric: tabular-nums; }
+  .neg { color: var(--out); } .pos { color: var(--in); }
+  .saldo { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .saldo span { background: var(--chip); border-radius: 99px; padding: 4px 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .saldo span i { font-style: normal; color: var(--muted); margin-right: 4px; }
+
+  .bars { display: flex; flex-direction: column; gap: 7px; }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 14px; cursor: pointer; }
+  .bar .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar .v { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .bar .b { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; }
+  .bar .b i { display: block; height: 100%; background: var(--out); opacity: .75; border-radius: 3px; }
+  .bar.sel .t { font-weight: 700; }
+  .more { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 6px 0 0; cursor: pointer; }
+
+  .day { margin: 16px 4px 6px; font-size: 13px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+  .rows { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 11px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+  .row:first-child { border-top: 0; }
+  .row:hover { background: rgba(0,0,0,.02); }
+  .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--chip); display: grid; place-items: center; font-size: 18px; }
+  .row .w { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .s { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .a { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+  .row .a small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); }
+  .row.wacht { opacity: .6; }
+  .empty { text-align: center; color: var(--muted); padding: 34px 10px; }
+
+  .fab { position: fixed; right: max(18px, calc(50% - 300px)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 62px; height: 62px; border-radius: 22px; border: 0; background: var(--accent); color: #fff; font-size: 32px; box-shadow: 0 6px 20px rgba(0,0,0,.25); cursor: pointer; }
+
+  dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); width: min(560px, 100%); max-height: 94vh; border-radius: 22px 22px 0 0; margin: auto auto 0; box-shadow: 0 -8px 40px rgba(0,0,0,.25); }
+  @media (min-width: 700px) { dialog { border-radius: 22px; margin: auto; } }
+  dialog::backdrop { background: rgba(20,18,15,.45); }
+  .sheet { padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+  .sheet-h { display: flex; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; background: var(--chip); border-radius: 99px; padding: 3px; flex: 1; }
+  .seg button { flex: 1; border: 0; background: none; border-radius: 99px; padding: 8px 10px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .amt { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 4px 0; }
+  .amt span { font: 700 34px var(--sans); color: var(--muted); }
+  .amt input { border: 0; outline: 0; background: none; font: 700 46px var(--sans); width: 6.5ch; text-align: left; font-variant-numeric: tabular-nums; color: var(--ink); padding: 0; }
+  .amt.uit input, .amt.uit span { color: var(--out); }
+  .amt.in input, .amt.in span { color: var(--in); }
+  .fld { display: flex; flex-direction: column; gap: 5px; }
+  .fld > label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .fld input, .fld select { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; font: 16px var(--sans); color: var(--ink); width: 100%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+  .chips button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .acts { display: flex; gap: 8px; margin-top: 2px; }
+  .go { flex: 1; border: 0; border-radius: 14px; padding: 14px; background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .go:disabled { opacity: .45; }
+  .del { border: 0; border-radius: 14px; padding: 14px 16px; background: rgba(181,69,45,.1); color: var(--out); font-weight: 700; cursor: pointer; }
+  .x { border: 0; background: var(--chip); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50; max-width: 90vw; }
+
+  .gate { position: fixed; inset: 0; background: #1d1b18; color: #fff; display: grid; place-items: center; padding: 20px; z-index: 100; }
+  .gate form { width: min(340px, 100%); display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  .gate h2 { font: 700 30px var(--serif); margin: 0; }
+  .gate p { margin: 0; color: rgba(255,255,255,.65); font-size: 14px; }
+  .gate input { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; border-radius: 12px; padding: 13px 14px; font: 16px var(--sans); text-align: center; }
+  .gate button { border: 0; border-radius: 12px; padding: 13px; font: 600 16px var(--sans); background: #fff; color: #1d1b18; cursor: pointer; }
+  .gate .msg { color: #ffb4a6; min-height: 1.2em; }
+  .gate a { color: rgba(255,255,255,.8); font-size: 14px; }
 </style>
 </head>
 <body>
-  <div><h1>Uitgaven</h1><p>Binnenkort.</p></div>
+<main>
+  <header>
+    <h1>Uitgaven</h1>
+    <span class="off" id="off" title="Offline" hidden></span>
+    <a class="ib" id="sheet" target="_blank" rel="noopener" title="Open in Google Sheets">Sheet ↗</a>
+    <button class="ib" id="ververs" title="Vernieuwen">↻</button>
+  </header>
+
+  <div class="nav">
+    <button class="ib" id="vorige" aria-label="Vorige maand">‹</button>
+    <div class="cur" id="cur">…</div>
+    <button class="ib" id="volgende" aria-label="Volgende maand">›</button>
+    <select id="reis" aria-label="Reis-tabblad" hidden></select>
+  </div>
+
+  <section class="card">
+    <div class="tot">
+      <div><small>Uit</small><b class="neg" id="t-uit">€ 0</b></div>
+      <div><small>In</small><b class="pos" id="t-in">€ 0</b></div>
+      <div><small>Netto</small><b id="t-net">€ 0</b></div>
+    </div>
+    <div class="saldo" id="saldo"></div>
+  </section>
+
+  <section class="card" id="cats-card" hidden>
+    <div class="bars" id="bars"></div>
+    <button class="more" id="bars-more" hidden>Alles tonen</button>
+  </section>
+
+  <div id="lijst"></div>
+</main>
+
+<button class="fab" id="plus" aria-label="Nieuwe uitgave">+</button>
+
+<dialog id="dlg">
+  <form class="sheet" id="frm" method="dialog" autocomplete="off">
+    <div class="sheet-h">
+      <div class="seg" id="soort"><button type="button" data-s="uit" class="on">Uitgave</button><button type="button" data-s="in">Inkomst</button></div>
+      <button type="button" class="x" id="sluit" aria-label="Sluiten">✕</button>
+    </div>
+    <div class="amt uit" id="amt"><span>€</span><input id="bedrag" inputmode="decimal" placeholder="0,00" aria-label="Bedrag"></div>
+    <div class="fld"><label for="wie">Aan / van</label><input id="wie" list="wies" placeholder="Winkel, persoon…" enterkeyhint="next"><datalist id="wies"></datalist></div>
+    <div class="fld"><label>Categorie</label><div class="chips" id="cats"></div></div>
+    <div class="fld"><label>Betaald met</label><div class="chips" id="stats"></div></div>
+    <div class="two">
+      <div class="fld"><label for="datum">Datum</label><input type="date" id="datum"></div>
+      <div class="fld"><label for="tab">Tabblad</label><select id="tab"></select></div>
+    </div>
+    <div class="fld"><label for="notitie">Notitie</label><input id="notitie" placeholder="optioneel" enterkeyhint="done"></div>
+    <div class="acts"><button type="button" class="del" id="wis" hidden>Verwijder</button><button type="submit" class="go" id="bewaar">Bewaren</button></div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const MAAND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MAAND_L = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const DAG = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  json(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+};
+const eur = n => (n < 0 ? '− ' : '') + '€ ' + Math.abs(n).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eurK = n => (n < 0 ? '− ' : '') + '€ ' + Math.abs(n).toLocaleString('nl-BE', { maximumFractionDigits: 0 });
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const vandaag = () => iso(new Date());
+const icoon = c => { const m = String(c || '').match(/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/u); return m ? m[0] : (c ? c[0].toUpperCase() : '•'); };
+const zonder = c => String(c || '').replace(/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\s*/u, '') || c;
+let toastT;
+function toast(t, ms = 2600) { let e = $('.toast'); if (!e) { e = el('div', 'toast'); document.body.append(e); } e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, ms); }
+
+/* ---------------- je scriptlink (dezelfde als in je journal, ook achter hetzelfde slot) ---------------- */
+let LINK = '';
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
+async function pbkdf(pw, salt, it, bits) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+  const p = { name: 'PBKDF2', hash: 'SHA-256', salt: b64d(salt), iterations: it };
+  return bits ? crypto.subtle.deriveBits(p, base, 256) : crypto.subtle.deriveKey(p, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+const lockCfg = () => { const c = ls.json('journal-lock', null); return c && c.hash ? c : null; };
+function gate(kind) {
+  return new Promise(done => {
+    const w = el('div', 'gate'), f = el('form');
+    const inp = el('input'), go = el('button', null, kind === 'pw' ? 'Ontgrendelen' : 'Bewaren'), msg = el('p', 'msg');
+    if (kind === 'pw') { inp.type = 'password'; inp.placeholder = 'Wachtwoord'; inp.autocomplete = 'current-password'; }
+    else { inp.placeholder = 'Plak je scriptlink'; }
+    f.append(el('div', null, kind === 'pw' ? '🔒' : '🔗'), el('h2', null, 'Uitgaven'),
+      el('p', null, kind === 'pw' ? 'Hetzelfde wachtwoord als je journal.' : 'Dezelfde link als in je journal (Instellingen → Fieldnotes).'), inp, go, msg);
+    if (kind === 'pw') { const a = el('a', null, 'Wachtwoord vergeten? Open je journal'); a.href = '../journal/'; f.append(a); }
+    w.append(f); document.body.append(w); setTimeout(() => inp.focus(), 60);
+    f.onsubmit = async e => {
+      e.preventDefault(); msg.textContent = '';
+      if (kind === 'link') {
+        const u = inp.value.trim();
+        if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(u) && !/^http:\/\/localhost/.test(u)) { msg.textContent = 'Dat is geen link van je Google-script.'; return; }
+        ls.set('journal-notes-url', u); w.remove(); done(u); return;
+      }
+      const c = lockCfg(); go.disabled = true;
+      const h = b64e(new Uint8Array(await pbkdf(inp.value, c.salt, c.it, true)));
+      go.disabled = false;
+      if (h !== c.hash) { msg.textContent = 'Fout wachtwoord.'; inp.select(); return; }
+      let u = '';
+      try { const x = ls.json('journal-notes-enc', null); u = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(x.iv) }, await pbkdf(inp.value, c.salt2, c.it), b64d(x.ct))); } catch {}
+      try { sessionStorage.setItem('journal-open', c.hash.slice(0, 16)); sessionStorage.setItem('fin-link', u); } catch {}
+      w.remove(); done(u);
+    };
+  });
+}
+async function link() {
+  if (LINK) return LINK;
+  const c = lockCfg(), id = c ? c.hash.slice(0, 16) : '';
+  const trusted = c && ls.get('journal-trust-dev') === id;
+  let u = ls.get('journal-notes-url') || '';
+  if (c && !trusted) {
+    let open = false; try { open = sessionStorage.getItem('journal-open') === id; u = sessionStorage.getItem('fin-link') || u; } catch {}
+    if (!open || !u) u = (await gate('pw')) || u;
+  }
+  if (!u) u = await gate('link');
+  return (LINK = u);
+}
+async function api(wat, params = {}, body = null) {
+  const u = await link();
+  const q = new URLSearchParams({ fin: wat, t: Date.now(), ...params });
+  const r = await fetch(u + (u.includes('?') ? '&' : '?') + q, body ? { method: 'POST', body: JSON.stringify(body) } : {});
+  const d = await r.json();
+  if (d && d.error === 'sleutel') { LINK = ''; try { localStorage.removeItem('journal-notes-url'); } catch {} throw new Error('Je scriptlink klopt niet (meer).'); }
+  if (d && d.error) throw new Error(d.error === 'geen-sheet' ? `Geen sheet "uitgaven (${d.jaar})" gevonden in je Drive.` : d.fout || d.error);
+  return d;
+}
+
+/* ---------------- toestand ---------------- */
+const nu = new Date();
+const S = {
+  jaar: nu.getFullYear(), maand: nu.getMonth(), reis: '',   // reis: naam van een reistabblad, anders het maandtabblad
+  info: null, tab: null, catSel: '', allCats: false,
+};
+const wachtrij = () => ls.json('fin-wachtrij', []);
+const zetWachtrij = q => ls.set('fin-wachtrij', JSON.stringify(q));
+const tabNaam = () => S.reis || MAAND[S.maand];
+const infoKey = () => 'fin-info-' + S.jaar;
+const tabKey = () => `fin-tab-${S.jaar}-${tabNaam()}`;
+
+async function laadInfo(stil) {
+  const c = ls.json(infoKey(), null);
+  if (c) { S.info = c; vulInfo(); }
+  try { S.info = await api('info', { jaar: S.jaar }); ls.set(infoKey(), JSON.stringify(S.info)); vulInfo(); }
+  catch (e) { if (!c && !stil) toast(navigator.onLine ? e.message : 'Offline: nog niets bewaard op dit toestel', 4000); if (!c) S.info = null; }
+}
+async function laadTab() {
+  const key = tabKey(), c = ls.json(key, null);
+  S.tab = c; teken();
+  try { const d = await api('tab', { jaar: S.jaar, tab: tabNaam() }); if (key !== tabKey()) return; S.tab = d; ls.set(key, JSON.stringify(d)); teken(); }
+  catch (e) { if (key !== tabKey()) return; if (!c) { S.tab = { rijen: [], saldo: [], fout: e.message }; teken(); } }
+}
+function vulInfo() {
+  const i = S.info; if (!i) return;
+  const reizen = i.tabs.filter(t => t.maand < 0);
+  const sel = $('#reis'); sel.hidden = !reizen.length; sel.innerHTML = '';
+  sel.append(new Option('✈', ''));
+  reizen.forEach(t => sel.append(new Option('✈ ' + t.naam, t.naam)));
+  sel.value = S.reis;
+  const dl = $('#wies'); dl.innerHTML = '';
+  (i.wies || []).slice().sort((a, b) => b.n - a.n).slice(0, 300).forEach(w => dl.append(new Option(w.wie)));
+}
+
+/* ---------------- tekenen ---------------- */
+function rijenMetWacht() {
+  const r = (S.tab && S.tab.rijen || []).slice();
+  wachtrij().filter(q => q.body.tab === tabNaam() && String(q.body.jaar) === String(S.jaar)).forEach(q => {
+    if (q.wat === 'nieuw') r.push({ ...q.body, wacht: true });
+    else { const x = r.find(y => y.rij === q.body.rij); if (x) { if (q.wat === 'wis') x.weg = true; else Object.assign(x, q.body, { wacht: true }); } }
+  });
+  return r.filter(x => !x.weg);
+}
+function teken() {
+  $('#cur').textContent = S.reis ? S.reis : `${MAAND_L[S.maand]} ${S.jaar}`;
+  $('#vorige').hidden = $('#volgende').hidden = !!S.reis;
+  $('#reis').classList.toggle('on', !!S.reis); $('#reis').options[0] && ($('#reis').options[0].text = S.reis ? '← maanden' : '✈');
+  const gid = S.tab && S.tab.gid;
+  const sh = $('#sheet'); sh.href = S.info ? S.info.url + (gid != null ? '#gid=' + gid : '') : '#'; sh.hidden = !S.info;
+  const rijen = rijenMetWacht(), echt = rijen.filter(r => !r.start && typeof r.bedrag === 'number');
+  const uit = echt.filter(r => r.bedrag < 0).reduce((s, r) => s + r.bedrag, 0), inn = echt.filter(r => r.bedrag > 0).reduce((s, r) => s + r.bedrag, 0);
+  $('#t-uit').textContent = eurK(-uit).replace('− ', ''); $('#t-in').textContent = eurK(inn);
+  const net = $('#t-net'); net.textContent = eurK(uit + inn); net.className = uit + inn < 0 ? 'neg' : 'pos';
+  const sd = $('#saldo'); sd.innerHTML = '';
+  (S.tab && S.tab.saldo || []).filter(s => typeof s.bedrag === 'number' && s.bedrag !== 0).forEach(s => { const x = el('span'); x.append(el('i', null, s.naam), eur(s.bedrag)); sd.append(x); });
+  // per categorie (enkel uitgaven)
+  const per = {};
+  echt.filter(r => r.bedrag < 0).forEach(r => { const k = r.cat || 'zonder categorie'; per[k] = (per[k] || 0) - r.bedrag; });
+  const ks = Object.keys(per).sort((a, b) => per[b] - per[a]), max = per[ks[0]] || 1;
+  $('#cats-card').hidden = !ks.length;
+  const bars = $('#bars'); bars.innerHTML = '';
+  ks.slice(0, S.allCats ? 99 : 5).forEach(k => {
+    const b = el('div', 'bar' + (S.catSel === k ? ' sel' : ''));
+    b.append(el('span', 't', k), el('span', 'v', eur(per[k]).replace('€ ', '€ ')));
+    const t = el('div', 'b'), i = el('i'); i.style.width = (per[k] / max * 100).toFixed(1) + '%'; t.append(i); b.append(t);
+    b.onclick = () => { S.catSel = S.catSel === k ? '' : k; teken(); };
+    bars.append(b);
+  });
+  const mb = $('#bars-more'); mb.hidden = ks.length <= 5; mb.textContent = S.allCats ? 'Minder tonen' : `Alle ${ks.length} categorieën`;
+  // lijst per dag, nieuwste eerst
+  const L = $('#lijst'); L.innerHTML = '';
+  if (S.tab && S.tab.fout && !rijen.length) { L.append(el('div', 'empty', S.tab.fout)); return; }
+  if (!S.tab) { L.append(el('div', 'empty', 'Laden…')); return; }
+  let toon = rijen.filter(r => !r.start);
+  if (S.catSel) toon = toon.filter(r => (r.cat || 'zonder categorie') === S.catSel);
+  if (!toon.length) { L.append(el('div', 'empty', S.catSel ? 'Niets in deze categorie.' : 'Nog niets ingegeven. Tik op + om te beginnen.')); return; }
+  const dagen = {};
+  toon.forEach(r => { (dagen[r.datum || ''] = dagen[r.datum || ''] || []).push(r); });
+  Object.keys(dagen).sort().reverse().forEach(d => {
+    const lst = dagen[d], dt = d ? new Date(d + 'T12:00') : null;
+    const h = el('div', 'day'); h.append(el('span', null, dt ? `${DAG[dt.getDay()]} ${dt.getDate()} ${MAAND[dt.getMonth()]}` + (d === vandaag() ? ' · vandaag' : '') : 'zonder datum'),
+      el('span', null, eur(lst.reduce((s, r) => s + (r.bedrag || 0), 0))));
+    const box = el('div', 'rows');
+    lst.slice().reverse().forEach(r => {
+      const row = el('div', 'row' + (r.wacht ? ' wacht' : ''));
+      const mid = el('div'); mid.append(el('div', 'w', r.wie || zonder(r.cat) || '—'), el('div', 's', [zonder(r.cat), r.notitie].filter(Boolean).join(' · ') || ' '));
+      const a = el('div', 'a ' + ((r.bedrag || 0) < 0 ? 'neg' : 'pos'), eur(r.bedrag || 0)); a.append(el('small', null, (r.wacht ? '⏳ ' : '') + (r.status || '')));
+      row.append(el('div', 'ic', icoon(r.cat)), mid, a);
+      row.onclick = () => openForm(r);
+      box.append(row);
+    });
+    L.append(h, box);
+  });
+}
+
+/* ---------------- ingeven ---------------- */
+const F = { soort: 'uit', cat: '', status: '', rij: null, was: null };
+function chips(box, lijst, cur, kies, max) {
+  box.innerHTML = '';
+  let l = lijst.slice();
+  if (cur && !l.includes(cur)) l.unshift(cur);
+  const veel = max && l.length > max && !box._alles;
+  (veel ? l.slice(0, max) : l).forEach(v => {
+    const b = el('button', v === cur ? 'on' : '', v); b.type = 'button';
+    b.onclick = () => kies(v === cur ? '' : v);
+    box.append(b);
+  });
+  if (veel) { const b = el('button', '', `+ ${l.length - max}`); b.type = 'button'; b.onclick = () => { box._alles = true; chips(box, lijst, cur, kies, max); }; box.append(b); }
+}
+function vulKeuzes() {
+  const i = S.info || {};
+  const tel = i.catTel || {};
+  const cats = (i.cats || []).slice().sort((a, b) => (tel[b] || 0) - (tel[a] || 0));
+  chips($('#cats'), cats, F.cat, v => { F.cat = v; vulKeuzes(); }, 10);
+  const st = (i.status || []).filter(s => s.toLowerCase() !== 'pending' || F.status === s);
+  chips($('#stats'), st, F.status, v => { F.status = v; vulKeuzes(); });
+}
+function vulTabs(datum) {
+  const sel = $('#tab'), cur = sel.value; sel.innerHTML = '';
+  const d = new Date((datum || vandaag()) + 'T12:00');
+  sel.append(new Option(`${MAAND_L[d.getMonth()]} (${d.getFullYear()})`, ''));
+  ((S.info && S.info.tabs) || []).filter(t => t.maand < 0).forEach(t => sel.append(new Option('✈ ' + t.naam, t.naam)));
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+}
+function zetSoort(s) {
+  F.soort = s;
+  $('#soort').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  $('#amt').className = 'amt ' + s;
+}
+function openForm(r) {
+  const f = $('#frm'); f.reset();
+  $('#cats')._alles = false;
+  F.rij = r && !r.wacht ? r.rij : null; F.was = r && !r.wacht ? { wie: r.wie, bedrag: r.bedrag } : null;
+  F.cat = r ? r.cat || '' : ''; F.status = r ? r.status || '' : ((S.info && S.info.status || [])[0] || '');
+  if (r && r.wacht) { toast('Wacht nog op internet'); return; }
+  zetSoort(r && r.bedrag > 0 ? 'in' : 'uit');
+  $('#bedrag').value = r && typeof r.bedrag === 'number' ? Math.abs(r.bedrag).toFixed(2).replace('.', ',') : '';
+  $('#wie').value = r ? r.wie : '';
+  $('#notitie').value = r ? r.notitie : '';
+  const standaard = S.reis || (S.jaar === nu.getFullYear() && S.maand === nu.getMonth()) ? vandaag() : iso(new Date(S.jaar, S.maand, 1));
+  $('#datum').value = r ? r.datum : standaard;
+  vulTabs($('#datum').value);
+  $('#tab').value = r ? (S.reis || '') : (S.reis || '');
+  $('#wis').hidden = !F.rij;
+  $('#bewaar').textContent = F.rij ? 'Wijziging bewaren' : 'Bewaren';
+  vulKeuzes();
+  $('#dlg').showModal();
+  if (!r) setTimeout(() => $('#bedrag').focus(), 60);
+}
+function parseBedrag(s) {
+  s = String(s || '').trim().replace(/\s|€/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+  s = s.replace(',', '.');
+  if (/^[\d.+\-*/()]+$/.test(s) && /[+*/]|\d-/.test(s)) { try { const v = Function('"use strict";return (' + s + ')')(); if (isFinite(v)) return Math.round(v * 100) / 100; } catch {} }   // 12,5+3 rekent
+  const v = parseFloat(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+}
+$('#wie').addEventListener('change', () => {
+  if (F.rij) return;
+  const w = ((S.info && S.info.wies) || []).find(x => x.wie.toLowerCase() === $('#wie').value.trim().toLowerCase());
+  if (w) { if (w.cat) F.cat = w.cat; if (w.status) F.status = w.status; vulKeuzes(); }
+});
+$('#datum').addEventListener('change', () => vulTabs($('#datum').value));
+$('#soort').onclick = e => { const b = e.target.closest('button'); if (b) zetSoort(b.dataset.s); };
+$('#sluit').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+$('#frm').onsubmit = async e => {
+  e.preventDefault();
+  const v = parseBedrag($('#bedrag').value);
+  if (!isFinite(v) || v === 0) { toast('Geef een bedrag in'); $('#bedrag').focus(); return; }
+  const datum = $('#datum').value || vandaag(), d = new Date(datum + 'T12:00');
+  const tab = $('#tab').value || MAAND[d.getMonth()];
+  const body = { jaar: $('#tab').value ? S.jaar : d.getFullYear(), tab, datum, wie: $('#wie').value.trim(), bedrag: F.soort === 'uit' ? -Math.abs(v) : Math.abs(v), status: F.status, cat: F.cat, notitie: $('#notitie').value.trim() };
+  if (F.rij) { body.rij = F.rij; body.was = F.was; body.tab = tabNaam(); body.jaar = S.jaar; }   // een bestaande rij blijft in zijn tabblad
+  else body.uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/-/g, '').slice(0, 20);
+  $('#dlg').close();
+  await stuur(F.rij ? 'wijzig' : 'nieuw', body);
+  // naar het tabblad springen waar het in kwam
+  if (!F.rij) { if (tab === MAAND[d.getMonth()] && !$('#tab').value) { S.reis = ''; S.maand = d.getMonth(); if (S.jaar !== d.getFullYear()) { S.jaar = d.getFullYear(); laadInfo(true); } } else S.reis = tab; $('#reis').value = S.reis; }
+  laadTab();
+};
+$('#wis').onclick = async () => {
+  if ($('#wis').dataset.sure !== '1') { $('#wis').dataset.sure = '1'; $('#wis').textContent = 'Zeker?'; setTimeout(() => { $('#wis').dataset.sure = ''; $('#wis').textContent = 'Verwijder'; }, 3000); return; }
+  $('#wis').dataset.sure = ''; $('#wis').textContent = 'Verwijder';
+  $('#dlg').close();
+  await stuur('wis', { jaar: S.jaar, tab: tabNaam(), rij: F.rij, was: F.was });
+  laadTab();
+};
+async function stuur(wat, body) {
+  const jaar = body.jaar;
+  try {
+    if (!navigator.onLine) throw new Error('offline');
+    await api(wat, { jaar }, body);
+    toast(wat === 'wis' ? 'Verwijderd' : wat === 'wijzig' ? 'Gewijzigd' : `Bewaard in ${body.tab}`);
+    return true;
+  } catch (e) {
+    if (e.message === 'veranderd') { toast('Die rij is intussen in de sheet veranderd. Vernieuwd.', 3500); return false; }
+    if (navigator.onLine && e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 4000); return false; }
+    const q = wachtrij(); q.push({ wat, body }); zetWachtrij(q);
+    toast('Offline bewaard: wordt verstuurd zodra je internet hebt', 3200);
+    netwerk();
+    return false;
+  }
+}
+let flushing = false;
+async function verstuurWachtrij() {
+  if (flushing || !navigator.onLine) return;
+  let q = wachtrij(); if (!q.length) return;
+  flushing = true;
+  try {
+    while (q.length) {
+      const it = q[0];
+      try { await api(it.wat, { jaar: it.body.jaar }, it.body); }
+      catch (e) { if (/fetch|network|Failed/i.test(e.message)) break; toast('Niet verstuurd: ' + e.message, 4000); }
+      q.shift(); zetWachtrij(q);
+    }
+    if (!wachtrij().length) { toast('Alles verstuurd'); laadTab(); }
+  } finally { flushing = false; }
+}
+
+/* ---------------- navigatie ---------------- */
+function maandStap(n) {
+  S.maand += n;
+  if (S.maand < 0) { S.maand = 11; S.jaar--; S.info = null; laadInfo(true); }
+  if (S.maand > 11) { S.maand = 0; S.jaar++; S.info = null; laadInfo(true); }
+  S.catSel = ''; laadTab();
+}
+$('#vorige').onclick = () => maandStap(-1);
+$('#volgende').onclick = () => maandStap(1);
+$('#reis').onchange = () => { S.reis = $('#reis').value; S.catSel = ''; laadTab(); };
+$('#plus').onclick = () => openForm(null);
+$('#ververs').onclick = () => { laadInfo(); laadTab(); verstuurWachtrij(); };
+$('#bars-more').onclick = () => { S.allCats = !S.allCats; teken(); };
+function netwerk() { $('#off').hidden = navigator.onLine; }
+addEventListener('online', () => { netwerk(); verstuurWachtrij(); });
+addEventListener('offline', netwerk);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { verstuurWachtrij(); if (S.tab) laadTab(); } });
+document.addEventListener('keydown', e => { if (e.key === 'n' && !$('#dlg').open && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
+
+(async function start() {
+  netwerk(); teken();
+  await link();
+  await laadInfo();
+  laadTab();
+  verstuurWachtrij();
+  if (new URLSearchParams(location.search).has('nieuw')) openForm(null);
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
 </body>
 </html>
