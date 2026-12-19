@@ -99,6 +99,52 @@
   .del { border: 0; border-radius: 14px; padding: 14px 16px; background: rgba(181,69,45,.1); color: var(--out); font-weight: 700; cursor: pointer; }
   .x { border: 0; background: var(--chip); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
 
+  /* overzicht: saldo per betaalmethode + taart per categorie */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: center; }
+  .kaarten { display: flex; flex-direction: column; gap: 6px; }
+  .kt { border-radius: 12px; padding: 7px 11px 7px 12px; color: #fff; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+  .kt i { font-style: normal; font-size: 12.5px; font-weight: 600; opacity: .92; }
+  .kt b { font: 700 16px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kt.leeg { opacity: .45; }
+  .taart { position: relative; width: 150px; height: 150px; }
+  .taart svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .taart circle.s { cursor: pointer; transition: stroke-width .15s, opacity .15s; }
+  .taart.sel circle.s { opacity: .3; } .taart.sel circle.s.on { opacity: 1; stroke-width: 22; }
+  .taart .mid { position: absolute; inset: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; line-height: 1.15; }
+  .taart .mid small { font-size: 11px; color: var(--muted); font-weight: 600; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .taart .mid b { font: 700 18px var(--sans); font-variant-numeric: tabular-nums; }
+  .taart .mid span { font-size: 11.5px; color: var(--in); font-variant-numeric: tabular-nums; }
+  .leg { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .leg span { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .leg span i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .leg span.on { color: var(--ink); font-weight: 700; }
+  .sect { margin: 18px 4px 6px; font: 700 13px var(--sans); color: var(--ink); display: flex; justify-content: space-between; align-items: baseline; text-transform: uppercase; letter-spacing: .05em; }
+  .sect span:last-child { text-transform: none; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sect.pend { color: #b8860b; }
+  .rows.pend { box-shadow: inset 3px 0 0 #f1c232, 0 1px 2px rgba(0,0,0,.06); }
+  .row .a .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
+  .row.nieuw { animation: flits 1.2s ease-out; }
+  @keyframes flits { from { background: rgba(241,194,50,.35); } to { background: transparent; } }
+
+  /* snel ingeven */
+  .flab { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .flab button { border: 0; background: none; color: var(--ink); font: 600 13px var(--sans); text-transform: none; letter-spacing: 0; cursor: pointer; padding: 2px 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 76px; overflow: hidden; }
+  .tags button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 11px; font-size: 14px; cursor: pointer; white-space: nowrap; height: 35px; }
+  .tags button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tags.zoek { max-height: none; }
+  .tags .hint { font-size: 12px; color: var(--muted); align-self: center; }
+  .meth { display: flex; gap: 6px; }
+  .meth button { flex: 1; border: 2px solid transparent; border-radius: 12px; padding: 9px 0; font: 600 12.5px var(--sans); cursor: pointer; color: #fff; opacity: .5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meth button.on { opacity: 1; border-color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .onder { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pil { position: relative; border: 0; background: var(--chip); border-radius: 99px; padding: 8px 13px; font: 600 14px var(--sans); cursor: pointer; color: var(--ink); }
+  .pil input[type=date] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+  .pil.reis { background: rgba(74,134,232,.14); }
+  #notitie { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 10px 12px; font: 16px var(--sans); width: 100%; }
+  .toast { display: flex; align-items: center; gap: 14px; }
+  .toast button { border: 0; background: none; color: #f6c453; font: 700 14px var(--sans); cursor: pointer; padding: 0; white-space: nowrap; }
+
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 50; max-width: 90vw; }
 
   .gate { position: fixed; inset: 0; background: #1d1b18; color: #fff; display: grid; place-items: center; padding: 20px; z-index: 100; }
@@ -109,6 +155,15 @@
   .gate button { border: 0; border-radius: 12px; padding: 13px; font: 600 16px var(--sans); background: #fff; color: #1d1b18; cursor: pointer; }
   .gate .msg { color: #ffb4a6; min-height: 1.2em; }
   .gate a { color: rgba(255,255,255,.8); font-size: 14px; }
+  .pinbox { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .pinbox h2 { font: 700 30px var(--serif); margin: 0; }
+  .pinbox > p { margin: -6px 0 0; color: rgba(255,255,255,.6); }
+  .pdots { display: flex; gap: 14px; height: 22px; align-items: center; }
+  .pdots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.7); }
+  .pdots i.on { background: #fff; border-color: #fff; }
+  .ppad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; }
+  .ppad button { width: 72px; height: 72px; border-radius: 50%; border: 0; background: rgba(255,255,255,.09); color: #fff; font: 500 28px var(--sans); cursor: pointer; padding: 0; }
+  .ppad button.leeg { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -127,18 +182,12 @@
     <select id="reis" aria-label="Reis-tabblad" hidden></select>
   </div>
 
-  <section class="card">
-    <div class="tot">
-      <div><small>Uit</small><b class="neg" id="t-uit">€ 0</b></div>
-      <div><small>In</small><b class="pos" id="t-in">€ 0</b></div>
-      <div><small>Netto</small><b id="t-net">€ 0</b></div>
+  <section class="card" id="over">
+    <div class="top">
+      <div class="kaarten" id="kaarten"></div>
+      <div class="taart" id="taart"></div>
     </div>
-    <div class="saldo" id="saldo"></div>
-  </section>
-
-  <section class="card" id="cats-card" hidden>
-    <div class="bars" id="bars"></div>
-    <button class="more" id="bars-more" hidden>Alles tonen</button>
+    <div class="leg" id="leg"></div>
   </section>
 
   <div id="lijst"></div>
@@ -153,17 +202,17 @@
       <button type="button" class="x" id="sluit" aria-label="Sluiten">✕</button>
     </div>
     <div class="amt uit" id="amt"><span>€</span><input id="bedrag" inputmode="decimal" placeholder="0,00" aria-label="Bedrag"></div>
-    <div class="fld"><label for="wie">Aan / van</label><input id="wie" list="wies" placeholder="Winkel, persoon…" enterkeyhint="next"><datalist id="wies"></datalist></div>
-    <div class="fld"><label for="catq">Categorie</label>
-      <div class="catsel" id="catsel" hidden><span id="catcur"></span><button type="button" id="catx" aria-label="Andere categorie">✕</button></div>
-      <input id="catq" type="search" placeholder="Zoek een categorie…" autocomplete="off" enterkeyhint="done">
-      <div class="chips" id="cats"></div></div>
-    <div class="fld"><label>Betaald met</label><div class="chips" id="stats"></div></div>
-    <div class="two">
-      <div class="fld"><label for="datum">Datum</label><input type="date" id="datum"></div>
-      <div class="fld"><label for="tab">Tabblad</label><select id="tab"></select></div>
+    <div class="fld"><label for="wie">Aan / van</label><input id="wie" list="wies" placeholder="Winkel, persoon…" enterkeyhint="done" autocapitalize="words"><datalist id="wies"></datalist></div>
+    <div class="fld"><div class="flab"><span>Categorie</span><button type="button" id="meer">Meer ⌕</button></div>
+      <input id="catq" type="search" placeholder="Zoek een categorie…" autocomplete="off" enterkeyhint="done" hidden>
+      <div class="tags" id="cats"></div></div>
+    <div class="meth" id="stats"></div>
+    <div class="onder">
+      <span class="pil" id="dpil"><span id="dlab">vandaag ▾</span><input type="date" id="datum" aria-label="Datum"></span>
+      <span class="pil reis" id="rpil" hidden></span>
+      <button type="button" class="pil" id="nplus">+ notitie</button>
     </div>
-    <div class="fld"><label for="notitie">Notitie</label><input id="notitie" placeholder="optioneel" enterkeyhint="done"></div>
+    <input id="notitie" placeholder="Notitie" enterkeyhint="done" hidden>
     <div class="acts"><button type="button" class="del" id="wis" hidden>Verwijder</button><button type="submit" class="go" id="bewaar">Bewaren</button></div>
   </form>
 </dialog>
@@ -187,7 +236,12 @@ const vandaag = () => iso(new Date());
 const icoon = c => { const m = String(c || '').match(/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/u); return m ? m[0] : (c ? c[0].toUpperCase() : '•'); };
 const zonder = c => String(c || '').replace(/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*\s*/u, '') || c;
 let toastT;
-function toast(t, ms = 2600) { let e = $('.toast'); if (!e) { e = el('div', 'toast'); document.body.append(e); } e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, ms); }
+function toast(t, ms = 2600, knop, actie) {
+  let e = $('.toast'); if (!e) { e = el('div', 'toast'); document.body.append(e); }
+  e.replaceChildren(el('span', null, t));
+  if (knop) { const b = el('button', null, knop); b.onclick = () => { e.hidden = true; actie(); }; e.append(b); }
+  e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { e.hidden = true; }, ms);
+}
 
 /* ---------------- je scriptlink (dezelfde als in je journal, ook achter hetzelfde slot) ---------------- */
 let LINK = '';
@@ -227,6 +281,36 @@ function gate(kind) {
     };
   });
 }
+// dezelfde pincode als je journal op dit toestel
+function pinGate(p, id) {
+  return new Promise(done => {
+    const w = el('div', 'gate pin'), box = el('div', 'pinbox'), dots = el('div', 'pdots'), msg = el('p', 'msg'), pad = el('div', 'ppad');
+    let code = '', bezig = false;
+    const teken = () => dots.replaceChildren(...Array.from({ length: Math.max(4, code.length) }, (_, i) => el('i', i < code.length ? 'on' : '')));
+    const probeer = async () => {
+      if (bezig || code.length < 4) return; bezig = true;
+      let u = '';
+      try {
+        const h = b64e(new Uint8Array(await pbkdf(code, p.salt, p.it, true)));
+        if (h === p.hash) u = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(p.iv) }, await pbkdf(code, p.salt2, p.ait || 200000), b64d(p.ct)));
+      } catch {}
+      bezig = false;
+      if (u) { try { sessionStorage.setItem('journal-open', id); sessionStorage.setItem('fin-link', u); localStorage.removeItem('journal-pin-fail'); } catch {} w.remove(); done(u); return; }
+      const n = (+ls.get('journal-pin-fail') || 0) + 1; ls.set('journal-pin-fail', String(n));
+      code = ''; teken();
+      if (n >= 5) { try { localStorage.removeItem('journal-pin'); localStorage.removeItem('journal-pin-fail'); } catch {} w.remove(); done(''); return; }
+      msg.textContent = `Foute pincode (nog ${5 - n})`;
+    };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach(k => {
+      const b = el('button', k ? '' : 'leeg', k); b.type = 'button';
+      if (k) b.onclick = () => { if (k === '⌫') code = code.slice(0, -1); else if (code.length < 8) code += k; teken(); if (p.len && code.length >= p.len) probeer(); };
+      pad.append(b);
+    });
+    const alt = el('a', null, 'Wachtwoord gebruiken'); alt.href = '#'; alt.onclick = e => { e.preventDefault(); w.remove(); done(''); };
+    box.append(el('div', null, '🔒'), el('h2', null, 'Uitgaven'), el('p', null, 'Pincode'), dots, msg, pad, alt);
+    w.append(box); document.body.append(w); teken();
+  });
+}
 async function link() {
   if (LINK) return LINK;
   const c = lockCfg(), id = c ? c.hash.slice(0, 16) : '';
@@ -234,7 +318,9 @@ async function link() {
   let u = ls.get('journal-notes-url') || '';
   if (c && !trusted) {
     let open = false; try { open = sessionStorage.getItem('journal-open') === id; u = sessionStorage.getItem('fin-link') || u; } catch {}
-    if (!open || !u) u = (await gate('pw')) || u;
+    const pin = ls.json('journal-pin', null);
+    if ((!open || !u) && pin && pin.id === id) u = (await pinGate(pin, id)) || u;
+    if (!u) u = (await gate('pw')) || u;
   }
   if (!u) u = await gate('link');
   return (LINK = u);
@@ -293,6 +379,77 @@ function rijenMetWacht() {
   });
   return r.filter(x => !x.weg);
 }
+// betaalmethodes in de kleuren van je sheet
+const METH = [
+  { k: 'kaart', c: '#6d9eeb' }, { k: 'cash', c: '#93c47d' }, { k: 'edenred', c: '#e06666' },
+  { k: 'eco', c: '#ff6d01' }, { k: 'tankkaart', c: '#8e7cc3' },
+];
+const PEND = '#f1c232';
+const methKleur = n => { const s = String(n || '').toLowerCase(); return s === 'pending' ? PEND : (METH.find(m => m.k === s) || {}).c || '#9a9087'; };
+const methNaam = k => ((S.info && S.info.status) || []).find(s => s.toLowerCase() === k) || (k === 'edenred' ? 'Edenred' : k);
+const isPend = r => String(r.status || '').toLowerCase() === 'pending';
+const CATKL = ['#c8661a', '#4a7c9b', '#7a9a5b', '#b5452d', '#8e6c9e', '#d4a24c', '#5e8f8a', '#a05a6e', '#6f7d8c', '#9c8a6b'];
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const dagLabel = d => { const dt = new Date(d + 'T12:00'); return `${DAG[dt.getDay()]} ${dt.getDate()} ${MAAND[dt.getMonth()]}`; };
+let NIEUW = '';   // uid van wat je net ingaf: flitst even op
+
+function tekenOverzicht(echt) {
+  // saldo per betaalmethode (tankkaart heeft geen saldo, die is enkel om te volgen)
+  const K = $('#kaarten'); K.innerHTML = '';
+  const saldo = (S.tab && S.tab.saldo) || [];
+  const vind = k => saldo.find(s => String(s.naam).toLowerCase() === k);
+  METH.filter(m => m.k !== 'tankkaart').forEach(m => {
+    const s = vind(m.k); if (!s || typeof s.bedrag !== 'number') return;
+    const c = el('div', 'kt' + (s.bedrag ? '' : ' leeg')); c.style.background = m.c;
+    c.append(el('i', null, s.naam), el('b', null, eur(s.bedrag))); K.append(c);
+  });
+  const p = vind('pending');
+  if (p && p.bedrag) { const c = el('div', 'kt'); c.style.background = PEND; c.style.color = '#3d3000'; c.append(el('i', null, 'pending'), el('b', null, eur(p.bedrag))); K.append(c); }
+  // taart: waar je geld naartoe gaat (tik op een stuk om te filteren)
+  const per = {};
+  echt.filter(r => r.bedrag < 0).forEach(r => { const k = r.cat || 'zonder categorie'; per[k] = (per[k] || 0) - r.bedrag; });
+  const ks = Object.keys(per).sort((a, b) => per[b] - per[a]), tot = ks.reduce((s, k) => s + per[k], 0);
+  const inn = echt.filter(r => r.bedrag > 0).reduce((s, r) => s + r.bedrag, 0);
+  if (S.catSel && !per[S.catSel]) S.catSel = '';
+  const T = $('#taart'); T.innerHTML = ''; T.classList.toggle('sel', !!S.catSel);
+  const R = 54, O = 2 * Math.PI * R, svg = sv('svg', { viewBox: '0 0 150 150' });
+  svg.append(sv('circle', { cx: 75, cy: 75, r: R, fill: 'none', stroke: 'rgba(0,0,0,.06)', 'stroke-width': 18 }));
+  let at = 0;
+  ks.forEach((k, i) => {
+    const len = per[k] / tot * O, gap = ks.length > 1 ? Math.min(2, len / 3) : 0;
+    const c = sv('circle', { cx: 75, cy: 75, r: R, fill: 'none', stroke: CATKL[i % CATKL.length], 'stroke-width': 18,
+      'stroke-dasharray': `${Math.max(0.01, len - gap)} ${O}`, 'stroke-dashoffset': -at, class: 's' + (S.catSel === k ? ' on' : '') });
+    c.addEventListener('click', () => { S.catSel = S.catSel === k ? '' : k; teken(); });
+    svg.append(c); at += len;
+  });
+  const mid = el('div', 'mid');
+  if (S.catSel) mid.append(el('small', null, zonder(S.catSel)), el('b', null, eurK(per[S.catSel])), el('small', null, Math.round(per[S.catSel] / tot * 100) + '%'));
+  else mid.append(el('small', null, 'uit'), el('b', null, eurK(tot)), el('span', null, inn ? '+ ' + eurK(inn) : ''));
+  T.append(svg, mid);
+  const L = $('#leg'); L.innerHTML = '';
+  ks.slice(0, 6).forEach((k, i) => {
+    const s = el('span', S.catSel === k ? 'on' : ''), d = el('i'); d.style.background = CATKL[i % CATKL.length];
+    s.append(d, zonder(k)); s.onclick = () => { S.catSel = S.catSel === k ? '' : k; teken(); }; L.append(s);
+  });
+}
+function rijEl(r) {
+  const row = el('div', 'row' + (r.wacht ? ' wacht' : '') + (r.uid && r.uid === NIEUW ? ' nieuw' : ''));
+  const mid = el('div'); mid.append(el('div', 'w', r.wie || zonder(r.cat) || '—'), el('div', 's', [zonder(r.cat), r.notitie].filter(Boolean).join(' · ') || ' '));
+  const a = el('div', 'a ' + ((r.bedrag || 0) < 0 ? 'neg' : 'pos'), eur(r.bedrag || 0)), sm = el('small');
+  if (r.status) { const d = el('i', 'dot'); d.style.background = methKleur(r.status); sm.append(d); }
+  sm.append((r.wacht ? '⏳ ' : '') + (r.status || ''));
+  a.append(sm);
+  row.append(el('div', 'ic', icoon(r.cat)), mid, a);
+  row.onclick = () => openForm(r);
+  return row;
+}
+function sectie(titel, som, lst, cls = '', leeg) {
+  const h = el('div', 'sect ' + cls); h.append(el('span', null, titel), el('span', null, som));
+  const box = el('div', 'rows ' + cls); lst.forEach(r => box.append(rijEl(r)));
+  if (!lst.length && leeg) box.append(el('div', 'empty', leeg));
+  $('#lijst').append(h, box);
+}
 function teken() {
   $('#cur').textContent = S.reis ? S.reis : `${MAAND_L[S.maand]} ${S.jaar}`;
   $('#vorige').hidden = $('#volgende').hidden = !!S.reis;
@@ -300,95 +457,82 @@ function teken() {
   const gid = S.tab && S.tab.gid;
   const sh = $('#sheet'); sh.href = S.info ? S.info.url + (gid != null ? '#gid=' + gid : '') : '#'; sh.hidden = !S.info;
   const rijen = rijenMetWacht(), echt = rijen.filter(r => !r.start && typeof r.bedrag === 'number');
-  const uit = echt.filter(r => r.bedrag < 0).reduce((s, r) => s + r.bedrag, 0), inn = echt.filter(r => r.bedrag > 0).reduce((s, r) => s + r.bedrag, 0);
-  $('#t-uit').textContent = eurK(-uit).replace('− ', ''); $('#t-in').textContent = eurK(inn);
-  const net = $('#t-net'); net.textContent = eurK(uit + inn); net.className = uit + inn < 0 ? 'neg' : 'pos';
-  const sd = $('#saldo'); sd.innerHTML = '';
-  (S.tab && S.tab.saldo || []).filter(s => typeof s.bedrag === 'number' && s.bedrag !== 0).forEach(s => { const x = el('span'); x.append(el('i', null, s.naam), eur(s.bedrag)); sd.append(x); });
-  // per categorie (enkel uitgaven)
-  const per = {};
-  echt.filter(r => r.bedrag < 0).forEach(r => { const k = r.cat || 'zonder categorie'; per[k] = (per[k] || 0) - r.bedrag; });
-  const ks = Object.keys(per).sort((a, b) => per[b] - per[a]), max = per[ks[0]] || 1;
-  $('#cats-card').hidden = !ks.length;
-  const bars = $('#bars'); bars.innerHTML = '';
-  ks.slice(0, S.allCats ? 99 : 5).forEach(k => {
-    const b = el('div', 'bar' + (S.catSel === k ? ' sel' : ''));
-    b.append(el('span', 't', k), el('span', 'v', eur(per[k]).replace('€ ', '€ ')));
-    const t = el('div', 'b'), i = el('i'); i.style.width = (per[k] / max * 100).toFixed(1) + '%'; t.append(i); b.append(t);
-    b.onclick = () => { S.catSel = S.catSel === k ? '' : k; teken(); };
-    bars.append(b);
-  });
-  const mb = $('#bars-more'); mb.hidden = ks.length <= 5; mb.textContent = S.allCats ? 'Minder tonen' : `Alle ${ks.length} categorieën`;
-  // lijst per dag, nieuwste eerst
+  tekenOverzicht(echt);
   const L = $('#lijst'); L.innerHTML = '';
   if (S.tab && S.tab.fout && !rijen.length) { L.append(el('div', 'empty', S.tab.fout)); return; }
   if (!S.tab) { L.append(el('div', 'empty', 'Laden…')); return; }
   let toon = rijen.filter(r => !r.start);
   if (S.catSel) toon = toon.filter(r => (r.cat || 'zonder categorie') === S.catSel);
-  if (!toon.length) { L.append(el('div', 'empty', S.catSel ? 'Niets in deze categorie.' : 'Nog niets ingegeven. Tik op + om te beginnen.')); return; }
+  const som = l => eur(l.reduce((s, r) => s + (r.bedrag || 0), 0));
+  const nieuwsteEerst = l => l.map((r, i) => [r, i]).sort((a, b) => (b[0].datum || '').localeCompare(a[0].datum || '') || b[1] - a[1]).map(x => x[0]);
+  const vd = vandaag(), dezeMaand = !S.reis && S.jaar === nu.getFullYear() && S.maand === nu.getMonth();
+  const pend = toon.filter(isPend), rest = toon.filter(r => !isPend(r));
+  const vandaagL = nieuwsteEerst(rest.filter(r => r.datum === vd));
+  if (dezeMaand || vandaagL.length) sectie('Vandaag', vandaagL.length ? som(vandaagL) : '', vandaagL, '', S.catSel ? 'Niets in deze categorie vandaag.' : 'Nog niets vandaag. Tik op +');
+  if (pend.length) sectie('Pending', som(pend), pend.slice().sort((a, b) => (a.datum || '').localeCompare(b.datum || '')), 'pend');
   const dagen = {};
-  toon.forEach(r => { (dagen[r.datum || ''] = dagen[r.datum || ''] || []).push(r); });
-  Object.keys(dagen).sort().reverse().forEach(d => {
-    const lst = dagen[d], dt = d ? new Date(d + 'T12:00') : null;
-    const h = el('div', 'day'); h.append(el('span', null, dt ? `${DAG[dt.getDay()]} ${dt.getDate()} ${MAAND[dt.getMonth()]}` + (d === vandaag() ? ' · vandaag' : '') : 'zonder datum'),
-      el('span', null, eur(lst.reduce((s, r) => s + (r.bedrag || 0), 0))));
-    const box = el('div', 'rows');
-    lst.slice().reverse().forEach(r => {
-      const row = el('div', 'row' + (r.wacht ? ' wacht' : ''));
-      const mid = el('div'); mid.append(el('div', 'w', r.wie || zonder(r.cat) || '—'), el('div', 's', [zonder(r.cat), r.notitie].filter(Boolean).join(' · ') || ' '));
-      const a = el('div', 'a ' + ((r.bedrag || 0) < 0 ? 'neg' : 'pos'), eur(r.bedrag || 0)); a.append(el('small', null, (r.wacht ? '⏳ ' : '') + (r.status || '')));
-      row.append(el('div', 'ic', icoon(r.cat)), mid, a);
-      row.onclick = () => openForm(r);
-      box.append(row);
-    });
-    L.append(h, box);
-  });
+  rest.filter(r => r.datum !== vd).forEach(r => { (dagen[r.datum || ''] = dagen[r.datum || ''] || []).push(r); });
+  Object.keys(dagen).sort().reverse().forEach(d => sectie(d ? dagLabel(d) : 'zonder datum', som(dagen[d]), nieuwsteEerst(dagen[d])));
+  if (!toon.length && !dezeMaand) L.append(el('div', 'empty', S.catSel ? 'Niets in deze categorie.' : 'Nog niets ingegeven. Tik op + om te beginnen.'));
 }
 
 /* ---------------- ingeven ---------------- */
-const F = { soort: 'uit', cat: '', status: '', rij: null, was: null };
-function chips(box, lijst, cur, kies, max) {
-  box.innerHTML = '';
-  let l = lijst.slice();
-  if (cur && !l.includes(cur)) l.unshift(cur);
-  const veel = max && l.length > max && !box._alles;
-  (veel ? l.slice(0, max) : l).forEach(v => {
-    const b = el('button', v === cur ? 'on' : '', v); b.type = 'button';
-    b.onclick = () => kies(v === cur ? '' : v);
-    box.append(b);
-  });
-  if (veel) { const b = el('button', '', `+ ${l.length - max}`); b.type = 'button'; b.onclick = () => { box._alles = true; chips(box, lijst, cur, kies, max); }; box.append(b); }
-}
+const F = { soort: 'uit', cat: '', status: '', rij: null, was: null, zelfCat: false, zelfMeth: false, zoek: false, klaar: false };
 const normC = s => zonder(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-// categorie: zoeken, met je meest gebruikte er al onder (zonder zoekterm)
+const normW = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+// wat je zelf ingaf: welke categorie en betaalmethode bij welke winkel/persoon hoort, en welke categorieën je het meest kiest
+const wieMem = () => ls.json('fin-wie-mem', {});
+const catTel = () => { const t = { ...((S.info && S.info.catTel) || {}) }; Object.entries(ls.json('fin-cat-tel', {})).forEach(([k, n]) => { t[k] = (t[k] || 0) + n * 3; }); return t; };
+function onthoud(b) {
+  if (b.cat) { const t = ls.json('fin-cat-tel', {}); t[b.cat] = (t[b.cat] || 0) + 1; ls.set('fin-cat-tel', JSON.stringify(t)); }
+  const w = normW(b.wie); if (!w) return;
+  const m = wieMem(); m[w] = { cat: b.cat || '', status: isPend(b) ? ((m[w] || {}).status || '') : b.status || '', n: ((m[w] || {}).n || 0) + 1 };
+  ls.set('fin-wie-mem', JSON.stringify(m));
+}
+function raad(txt) {   // "panos" → eten & drinken, met dezelfde betaalmethode als de vorige keer
+  const w = normW(txt); if (w.length < 2) return null;
+  const m = wieMem(), srvW = (S.info && S.info.wies) || [];
+  if (m[w]) return m[w];
+  const srv = srvW.find(x => normW(x.wie) === w);
+  if (srv) return srv;
+  const eerste = w.split(' ')[0];   // per woord: "panos leuven" kent "panos"
+  if (eerste.length >= 3) {
+    const k = Object.keys(m).filter(x => x.split(' ')[0] === eerste).sort((a, b) => m[b].n - m[a].n)[0];
+    if (k) return m[k];
+    const s = srvW.filter(x => normW(x.wie).split(' ')[0] === eerste).sort((a, b) => (b.n || 0) - (a.n || 0))[0];
+    if (s) return s;
+  }
+  return null;
+}
 function vulCats() {
-  const i = S.info || {}, tel = i.catTel || {}, q = normC($('#catq').value.trim());
-  const cats = [...new Set(i.cats || [])].sort((a, b) => (tel[b] || 0) - (tel[a] || 0) || a.localeCompare(b));
-  $('#catsel').hidden = !F.cat; $('#catcur').textContent = F.cat;
-  $('#catq').hidden = !!F.cat; 
-  const box = $('#cats'); box.innerHTML = '';
-  if (F.cat) return;
-  const lijst = q ? cats.filter(c => normC(c).includes(q)).sort((a, b) => (normC(a).startsWith(q) ? 0 : 1) - (normC(b).startsWith(q) ? 0 : 1)) : cats.slice(0, 6);
-  lijst.slice(0, q ? 12 : 6).forEach(c => {
-    const b = el('button', '', c); b.type = 'button';
-    b.onclick = () => { F.cat = c; $('#catq').value = ''; vulCats(); };
+  const i = S.info || {}, tel = catTel(), q = normC($('#catq').value.trim());
+  let cats = [...new Set(i.cats || [])].sort((a, b) => (tel[b] || 0) - (tel[a] || 0) || a.localeCompare(b));
+  const box = $('#cats'); box.innerHTML = ''; box.classList.toggle('zoek', F.zoek);
+  $('#catq').hidden = !F.zoek; $('#meer').textContent = F.zoek ? 'Klaar' : 'Meer ⌕';
+  if (F.zoek && q) cats = cats.filter(c => normC(c).includes(q)).sort((a, b) => (normC(a).startsWith(q) ? 0 : 1) - (normC(b).startsWith(q) ? 0 : 1));
+  else if (F.cat) cats = [F.cat, ...cats.filter(c => c !== F.cat)];   // je keuze staat altijd vooraan
+  cats.slice(0, F.zoek ? 40 : 14).forEach(c => {
+    const b = el('button', c === F.cat ? 'on' : '', c); b.type = 'button';
+    b.onclick = () => { F.cat = F.cat === c ? '' : c; F.zelfCat = true; F.zoek = false; $('#catq').value = ''; vulCats(); };
     box.append(b);
   });
-  if (q && !lijst.length) box.append(el('span', 'hint', 'Geen categorie gevonden'));
-  else if (!q && cats.length > 6) box.append(el('span', 'hint', `meest gebruikt · typ om alle ${cats.length} te zoeken`));
+  if (F.zoek && q && !box.children.length) box.append(el('span', 'hint', 'Geen categorie gevonden'));
 }
-function vulKeuzes() {
-  const i = S.info || {};
-  vulCats();
-  const st = (i.status || []).filter(s => s.toLowerCase() !== 'pending' || F.status === s);
-  chips($('#stats'), st, F.status, v => { F.status = v; vulKeuzes(); });
+function vulMeth() {
+  const box = $('#stats'); box.innerHTML = '';
+  const lijst = METH.map(m => ({ naam: methNaam(m.k), c: m.c }));
+  if (isPend({ status: F.status })) lijst.push({ naam: F.status, c: PEND });   // een pending-rij aanpassen
+  lijst.forEach(m => {
+    const b = el('button', m.naam.toLowerCase() === String(F.status).toLowerCase() ? 'on' : '', m.naam.toLowerCase() === 'tankkaart' ? 'tank' : m.naam); b.type = 'button'; b.style.background = m.c; b.title = m.naam;
+    if (m.c === PEND) b.style.color = '#3d3000';
+    b.onclick = () => { F.status = m.naam; F.zelfMeth = true; vulMeth(); };
+    box.append(b);
+  });
 }
-function vulTabs(datum) {
-  const sel = $('#tab'), cur = sel.value; sel.innerHTML = '';
-  const d = new Date((datum || vandaag()) + 'T12:00');
-  sel.append(new Option(`${MAAND_L[d.getMonth()]} (${d.getFullYear()})`, ''));
-  ((S.info && S.info.tabs) || []).filter(t => t.maand < 0).forEach(t => sel.append(new Option('✈ ' + t.naam, t.naam)));
-  sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+function vulDatum() {
+  const d = $('#datum').value || vandaag(), g = new Date(); g.setDate(g.getDate() - 1);
+  $('#dlab').textContent = (d === vandaag() ? 'vandaag' : d === iso(g) ? 'gisteren' : dagLabel(d)) + ' ▾';
+  $('#rpil').hidden = !S.reis; $('#rpil').textContent = '✈ ' + S.reis;
 }
 function zetSoort(s) {
   F.soort = s;
@@ -396,95 +540,147 @@ function zetSoort(s) {
   $('#amt').className = 'amt ' + s;
 }
 function openForm(r) {
-  const f = $('#frm'); f.reset();
-  F.rij = r && !r.wacht ? r.rij : null; F.was = r && !r.wacht ? { wie: r.wie, bedrag: r.bedrag } : null;
-  F.cat = r ? r.cat || '' : ''; F.status = r ? r.status || '' : ((S.info && S.info.status || [])[0] || '');
   if (r && r.wacht) { toast('Wacht nog op internet'); return; }
+  const f = $('#frm'); f.reset();
+  F.rij = r ? r.rij : null; F.was = r ? { wie: r.wie, bedrag: r.bedrag } : null;
+  F.cat = r ? r.cat || '' : ''; F.zelfCat = F.zelfMeth = !!r; F.zoek = false; F.klaar = false;
+  F.status = r ? r.status || '' : (ls.get('fin-laatste-meth') || methNaam('kaart'));
   zetSoort(r && r.bedrag > 0 ? 'in' : 'uit');
   $('#bedrag').value = r && typeof r.bedrag === 'number' ? Math.abs(r.bedrag).toFixed(2).replace('.', ',') : '';
   $('#wie').value = r ? r.wie : '';
-  $('#notitie').value = r ? r.notitie : '';
+  $('#notitie').value = r ? r.notitie : ''; $('#notitie').hidden = !(r && r.notitie); $('#nplus').hidden = !$('#notitie').hidden;
   const standaard = S.reis || (S.jaar === nu.getFullYear() && S.maand === nu.getMonth()) ? vandaag() : iso(new Date(S.jaar, S.maand, 1));
   $('#datum').value = r ? r.datum : standaard;
-  vulTabs($('#datum').value);
-  $('#tab').value = r ? (S.reis || '') : (S.reis || '');
+  vulDatum();
   $('#wis').hidden = !F.rij;
   $('#bewaar').textContent = F.rij ? 'Wijziging bewaren' : 'Bewaren';
-  vulKeuzes();
+  vulCats(); vulMeth();
   $('#dlg').showModal();
   if (!r) setTimeout(() => $('#bedrag').focus(), 60);
 }
 function parseBedrag(s) {
   s = String(s || '').trim().replace(/\s|€/g, '');
   if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
-  s = s.replace(',', '.');
+  s = s.replace(/,/g, '.');
   if (/^[\d.+\-*/()]+$/.test(s) && /[+*/]|\d-/.test(s)) { try { const v = Function('"use strict";return (' + s + ')')(); if (isFinite(v)) return Math.round(v * 100) / 100; } catch {} }   // 12,5+3 rekent
   const v = parseFloat(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
 }
-$('#wie').addEventListener('change', () => {
+$('#wie').addEventListener('input', () => {
   if (F.rij) return;
-  const w = ((S.info && S.info.wies) || []).find(x => x.wie.toLowerCase() === $('#wie').value.trim().toLowerCase());
-  if (w) { if (w.cat) F.cat = w.cat; if (w.status) F.status = w.status; vulKeuzes(); }
+  const g = raad($('#wie').value);
+  if (!g) return;
+  if (g.cat && !F.zelfCat) { F.cat = g.cat; vulCats(); }
+  if (g.status && !F.zelfMeth && !isPend(g)) { F.status = g.status; vulMeth(); }
 });
-$('#datum').addEventListener('change', () => vulTabs($('#datum').value));
+$('#datum').addEventListener('change', vulDatum);
+$('#datum').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
+$('#nplus').onclick = () => { $('#nplus').hidden = true; $('#notitie').hidden = false; $('#notitie').focus(); };
+$('#meer').onclick = () => { F.zoek = !F.zoek; $('#catq').value = ''; vulCats(); if (F.zoek) $('#catq').focus(); };
 $('#catq').addEventListener('input', vulCats);
-$('#catq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#cats button'); if (b) b.click(); } });
-$('#catx').onclick = () => { F.cat = ''; vulCats(); $('#catq').focus(); };
+$('#catq').addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.value) { e.preventDefault(); e.stopPropagation(); F.zoek = false; vulCats(); return; } if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const b = $('#cats button'); if (b) b.click(); } });
+$('#bedrag').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if ($('#wie').value.trim() || F.cat) bewaar(); else $('#wie').focus(); } });
+$('#wie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bewaar(); } });
+$('#notitie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bewaar(); } });
 $('#soort').onclick = e => { const b = e.target.closest('button'); if (b) zetSoort(b.dataset.s); };
-$('#sluit').onclick = () => $('#dlg').close();
-$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
-$('#frm').onsubmit = async e => {
-  e.preventDefault();
+// wegklikken: met een bedrag én een categorie (of aan/van) wordt het bewaard, anders gaat het weg
+function wegklik() {
+  if (F.rij) { $('#dlg').close(); return; }   // een bestaande rij: wegklikken = niets veranderen
+  const v = parseBedrag($('#bedrag').value);
+  if (isFinite(v) && v !== 0 && (F.cat || $('#wie').value.trim())) bewaar();
+  else { const iets = $('#bedrag').value || $('#wie').value; $('#dlg').close(); if (iets) toast('Niet bewaard (geen bedrag of categorie)', 2200); }
+}
+$('#sluit').onclick = wegklik;
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) wegklik(); });
+$('#dlg').addEventListener('cancel', e => { e.preventDefault(); wegklik(); });   // Esc / terugknop
+$('#frm').onsubmit = e => { e.preventDefault(); bewaar(); };
+const nieuwUid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[-.]/g, '').slice(0, 20);
+async function bewaar() {
+  if (F.klaar) return;
   const v = parseBedrag($('#bedrag').value);
   if (!isFinite(v) || v === 0) { toast('Geef een bedrag in'); $('#bedrag').focus(); return; }
+  F.klaar = true;
   const datum = $('#datum').value || vandaag(), d = new Date(datum + 'T12:00');
-  const tab = $('#tab').value || MAAND[d.getMonth()];
-  const body = { jaar: $('#tab').value ? S.jaar : d.getFullYear(), tab, datum, wie: $('#wie').value.trim(), bedrag: F.soort === 'uit' ? -Math.abs(v) : Math.abs(v), status: F.status, cat: F.cat, notitie: $('#notitie').value.trim() };
-  if (F.rij) { body.rij = F.rij; body.was = F.was; body.tab = tabNaam(); body.jaar = S.jaar; }   // een bestaande rij blijft in zijn tabblad
-  else body.uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/-/g, '').slice(0, 20);
+  const tab = S.reis || MAAND[d.getMonth()];
+  const body = { jaar: S.reis ? S.jaar : d.getFullYear(), tab, datum, wie: $('#wie').value.trim(), bedrag: F.soort === 'uit' ? -Math.abs(v) : Math.abs(v), status: F.status, cat: F.cat, notitie: $('#notitie').value.trim() };
   $('#dlg').close();
-  await stuur(F.rij ? 'wijzig' : 'nieuw', body);
-  // naar het tabblad springen waar het in kwam
-  if (!F.rij) { if (tab === MAAND[d.getMonth()] && !$('#tab').value) { S.reis = ''; S.maand = d.getMonth(); if (S.jaar !== d.getFullYear()) { S.jaar = d.getFullYear(); laadInfo(true); } } else S.reis = tab; $('#reis').value = S.reis; }
+  if (F.rij) {   // een bestaande rij blijft in zijn tabblad
+    Object.assign(body, { rij: F.rij, was: F.was, tab: tabNaam(), jaar: S.jaar });
+    onthoud(body);
+    await stuur('wijzig', body); laadTab(); return;
+  }
+  body.uid = nieuwUid();
+  onthoud(body);
+  if (!isPend(body)) ls.set('fin-laatste-meth', body.status);
+  // meteen in de lijst (ook offline): eerst in de wachtrij, dan versturen
+  const q = wachtrij(); q.push({ id: body.uid, wat: 'nieuw', body }); zetWachtrij(q);
+  const anderTab = !S.reis && (S.maand !== d.getMonth() || S.jaar !== d.getFullYear());
+  if (anderTab) { S.maand = d.getMonth(); if (S.jaar !== d.getFullYear()) { S.jaar = d.getFullYear(); laadInfo(true); } }
+  NIEUW = body.uid; S.catSel = '';
+  if (anderTab) laadTab(); else teken();
+  scrollTo({ top: 0, behavior: 'smooth' });
+  const naam = body.wie || zonder(body.cat) || '';
+  toast(`${eur(Math.abs(body.bedrag))}${naam ? ' · ' + naam : ''} bewaard` + (navigator.onLine ? '' : ' (offline)'), 5000, 'Ongedaan maken', () => ongedaan(body));
+  verstuurWachtrij();
+}
+const VERSTUURD = {}, ONGEDAAN = new Set();   // uid → rij in je sheet (om nog te kunnen terugdraaien)
+async function ongedaan(body) {
+  const q = wachtrij(), rest = q.filter(x => x.id !== body.uid);
+  if (VERSTUURD[body.uid]) { await wisVerstuurd(body); return; }
+  if (flushId === body.uid) { ONGEDAAN.add(body.uid); zetWachtrij(rest); teken(); toast('Ongedaan gemaakt', 1800); return; }   // net onderweg: wordt meteen weer verwijderd
+  zetWachtrij(rest); teken(); toast('Ongedaan gemaakt', 1800);
+}
+async function wisVerstuurd(body) {
+  const rij = VERSTUURD[body.uid]; delete VERSTUURD[body.uid]; ONGEDAAN.delete(body.uid);
+  await stuur('wis', { jaar: body.jaar, tab: body.tab, rij, was: { wie: body.wie, bedrag: body.bedrag } }, 'Ongedaan gemaakt');
   laadTab();
-};
+}
+async function stuur(wat, body, melding) {
+  const jaar = body.jaar;
+  try {
+    if (!navigator.onLine) throw new Error('offline');
+    await api(wat, { jaar }, body);
+    toast(melding || (wat === 'wis' ? 'Verwijderd' : wat === 'wijzig' ? 'Gewijzigd' : `Bewaard in ${body.tab}`));
+    return true;
+  } catch (e) {
+    if (e.message === 'veranderd') { toast('Die rij is intussen in de sheet veranderd. Vernieuwd.', 3500); return false; }
+    if (navigator.onLine && e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 4000); return false; }
+    const q = wachtrij(); q.push({ id: nieuwUid(), wat, body }); zetWachtrij(q);
+    toast('Offline bewaard: wordt verstuurd zodra je internet hebt', 3200);
+    netwerk();
+    return false;
+  }
+}
 $('#wis').onclick = async () => {
+  F.klaar = true;
   if ($('#wis').dataset.sure !== '1') { $('#wis').dataset.sure = '1'; $('#wis').textContent = 'Zeker?'; setTimeout(() => { $('#wis').dataset.sure = ''; $('#wis').textContent = 'Verwijder'; }, 3000); return; }
   $('#wis').dataset.sure = ''; $('#wis').textContent = 'Verwijder';
   $('#dlg').close();
   await stuur('wis', { jaar: S.jaar, tab: tabNaam(), rij: F.rij, was: F.was });
   laadTab();
 };
-async function stuur(wat, body) {
-  const jaar = body.jaar;
-  try {
-    if (!navigator.onLine) throw new Error('offline');
-    await api(wat, { jaar }, body);
-    toast(wat === 'wis' ? 'Verwijderd' : wat === 'wijzig' ? 'Gewijzigd' : `Bewaard in ${body.tab}`);
-    return true;
-  } catch (e) {
-    if (e.message === 'veranderd') { toast('Die rij is intussen in de sheet veranderd. Vernieuwd.', 3500); return false; }
-    if (navigator.onLine && e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 4000); return false; }
-    const q = wachtrij(); q.push({ wat, body }); zetWachtrij(q);
-    toast('Offline bewaard: wordt verstuurd zodra je internet hebt', 3200);
-    netwerk();
-    return false;
-  }
-}
-let flushing = false;
+let flushing = false, flushId = '';
 async function verstuurWachtrij() {
-  if (flushing || !navigator.onLine) return;
-  let q = wachtrij(); if (!q.length) return;
+  if (flushing || !navigator.onLine || !wachtrij().length) return;
   flushing = true;
+  let iets = false;
   try {
-    while (q.length) {
+    for (;;) {
+      const q = wachtrij(); if (!q.length) break;
       const it = q[0];
-      try { await api(it.wat, { jaar: it.body.jaar }, it.body); }
+      if (!it.id) { it.id = nieuwUid(); zetWachtrij(q); }
+      flushId = it.id;
+      let res = null;
+      try { res = await api(it.wat, { jaar: it.body.jaar }, it.body); }
       catch (e) { if (/fetch|network|Failed/i.test(e.message)) break; toast('Niet verstuurd: ' + e.message, 4000); }
-      q.shift(); zetWachtrij(q);
+      zetWachtrij(wachtrij().filter(x => x.id !== it.id));
+      iets = true;
+      if (it.wat === 'nieuw' && res && res.rij) {
+        VERSTUURD[it.body.uid] = res.rij;
+        if (ONGEDAAN.has(it.body.uid)) await wisVerstuurd(it.body);
+      }
     }
-    if (!wachtrij().length) { toast('Alles verstuurd'); laadTab(); }
-  } finally { flushing = false; }
+  } finally { flushing = false; flushId = ''; }
+  if (iets) laadTab();
 }
 
 /* ---------------- navigatie ---------------- */
@@ -499,7 +695,6 @@ $('#volgende').onclick = () => maandStap(1);
 $('#reis').onchange = () => { S.reis = $('#reis').value; S.catSel = ''; laadTab(); };
 $('#plus').onclick = () => openForm(null);
 $('#ververs').onclick = () => { laadInfo(); laadTab(); verstuurWachtrij(); };
-$('#bars-more').onclick = () => { S.allCats = !S.allCats; teken(); };
 function netwerk() { $('#off').hidden = navigator.onLine; }
 addEventListener('online', () => { netwerk(); verstuurWachtrij(); });
 addEventListener('offline', netwerk);
