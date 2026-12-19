@@ -227,7 +227,14 @@
 
 <script>
 // gedeeld toestel (ingesteld in je journal): niets bewaren, alles enkel in dit tabblad
-(() => { try { if (window.localStorage.getItem('journal-gast') === '1') { window.GAST = true; const ss = window.sessionStorage; Object.defineProperty(window, 'localStorage', { configurable: true, get: () => ss }); } } catch {} })();
+(() => { try {   // enkel een vertrouwd toestel bewaart iets; anders leeft alles in dit tabblad en is het weg als je het sluit
+  const L = window.localStorage; let v = L.getItem('journal-vertrouwd');
+  if (v == null) {   // een toestel dat de app al gebruikte (van vóór deze keuze) blijft vertrouwd
+    if (L.getItem('journal-gast') !== '1' && Object.keys(L).some(k => /^(journal|fin)-/.test(k))) { L.setItem('journal-vertrouwd', '1'); v = '1'; }
+  }
+  L.removeItem('journal-gast');
+  if (v !== '1') { window.GAST = true; Object.defineProperty(window, '__echteLS', { value: L }); const ss = window.sessionStorage; Object.defineProperty(window, 'localStorage', { configurable: true, get: () => ss }); }
+} catch {} })();
 </script>
 <script>
 'use strict';
@@ -272,7 +279,8 @@ function gate(kind) {
     if (kind === 'pw') { inp.type = 'password'; inp.placeholder = 'Wachtwoord'; inp.autocomplete = 'current-password'; }
     else { inp.placeholder = 'Plak je scriptlink'; }
     f.append(el('div', null, kind === 'pw' ? '🔒' : '🔗'), el('h2', null, 'Uitgaven'),
-      el('p', null, kind === 'pw' ? 'Hetzelfde wachtwoord als je journal.' : 'Dezelfde link als in je journal (Instellingen → Fieldnotes).'), inp, go, msg);
+      el('p', null, kind === 'pw' ? 'Hetzelfde wachtwoord als je journal.' : 'Meld je aan in je journal (met Google), dan werkt dit vanzelf. Of plak hier je scriptlink.'), inp, go, msg);
+    if (kind === 'link') { const a = el('a', null, 'Aanmelden via je journal →'); a.href = '../journal/'; f.append(a); }
     if (kind === 'pw') { const a = el('a', null, 'Wachtwoord vergeten? Open je journal'); a.href = '../journal/'; f.append(a); }
     w.append(f); document.body.append(w); setTimeout(() => inp.focus(), 60);
     f.onsubmit = async e => {
