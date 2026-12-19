@@ -226,6 +226,10 @@
 </dialog>
 
 <script>
+// gedeeld toestel (ingesteld in je journal): niets bewaren, alles enkel in dit tabblad
+(() => { try { if (window.localStorage.getItem('journal-gast') === '1') { window.GAST = true; const ss = window.sessionStorage; Object.defineProperty(window, 'localStorage', { configurable: true, get: () => ss }); } } catch {} })();
+</script>
+<script>
 'use strict';
 const $ = s => document.querySelector(s);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };

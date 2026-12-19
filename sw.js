@@ -1,5 +1,5 @@
 // Uitgaven: de app zelf ook zonder internet openen (je gegevens komen altijd uit je sheet)
-const C = 'uitgaven-3';
+const C = 'uitgaven-4';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png']).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
