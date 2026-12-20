@@ -373,6 +373,12 @@ async function laadInfo(stil) {
   try { S.info = await api('info', { jaar: S.jaar }); ls.set(infoKey(), JSON.stringify(S.info)); vulInfo(); }
   catch (e) { if (!c && !stil) toast(navigator.onLine ? e.message : 'Offline: nog niets bewaard op dit toestel', 4000); if (!c) S.info = null; }
 }
+// de vorige maand alvast ophalen, zodat terugbladeren meteen gaat
+async function vooraf() {
+  if (S.reis || !navigator.onLine) return;
+  const m = S.maand === 0 ? 11 : S.maand - 1, j = S.maand === 0 ? S.jaar - 1 : S.jaar, tab = MAAND[m], key = `fin-tab-${j}-${tab}`;
+  try { const d = await api('tab', { jaar: j, tab }); ls.set(key, JSON.stringify(d)); } catch {}
+}
 async function laadTab() {
   const key = tabKey(), c = ls.json(key, null);
   S.tab = c; teken();
@@ -733,11 +739,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { ve
 document.addEventListener('keydown', e => { if (e.key === 'n' && !$('#dlg').open && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
 
 (async function start() {
-  netwerk(); teken();
+  netwerk();
+  // meteen tonen wat er op dit toestel bewaard is; je sheet ververst het daarna stil
+  { const c = ls.json(infoKey(), null); if (c) { S.info = c; vulInfo(); } S.tab = ls.json(tabKey(), null); teken(); }
   await link();
-  await laadInfo();
-  laadTab();
+  laadInfo(); laadTab();
   verstuurWachtrij();
+  setTimeout(vooraf, 4000);
   if (new URLSearchParams(location.search).has('nieuw')) openForm(null);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
