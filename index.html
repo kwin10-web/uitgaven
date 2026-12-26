@@ -225,6 +225,202 @@
   </form>
 </dialog>
 
+<!-- cijferblok: groot toetsenblok voor bedragen, uren en getallen. Zelfde stuk in Journal en Uitgaven.
+     Werkt vanzelf op elk veld met type=time, type=number, inputmode=numeric of inputmode=decimal, enkel op een aanraakscherm. Uitzondering: data-geencb.
+     Extra op een veld: _dan (volgend veld), _duur en _duurNu (einde van een afspraak), data-naam, data-snel="6,8,10". -->
+<style>.cb-nu { outline: 2px solid #b3281f !important; outline-offset: 2px; }</style>
+<script>
+window.Cijferblok = (() => {
+  const CSS = `
+:host { all: initial; position: fixed; inset: auto 0 0 0; margin: 0 auto; width: min(100%, 460px); height: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; z-index: 2147483000; color: var(--ink);
+  --put: #ece5d9; --paper: #f7f2e8; --ink: #26221e; --soft: #645b51; --rood: #b3281f; --licht: #fffdf8; --schaduw: rgba(122,99,66,.32);
+  --op: 3px 3px 8px var(--schaduw), -3px -3px 8px var(--licht); --in: inset 2px 2px 6px var(--schaduw), inset -2px -2px 6px var(--licht); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:host([hidden]) { display: none; }
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#pad { background: var(--put); border-radius: 30px 30px 0 0; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 34px rgba(80,60,35,.32), 0 -1px 0 var(--licht); animation: op .3s cubic-bezier(.2,.85,.25,1); }
+@keyframes op { from { transform: translateY(100%); } }
+#greep { display: block; width: 100%; height: 22px; touch-action: none; }
+#greep::before { content: ""; display: block; width: 42px; height: 5px; margin: auto; border-radius: 3px; background: var(--soft); opacity: .45; }
+#toon { padding: 9px 20px 11px; border-radius: 24px; box-shadow: var(--in); }
+#kop { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--soft); min-height: 21px; }
+#kop span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+#groot { display: flex; align-items: center; justify-content: center; height: 66px; font-size: 56px; font-weight: 250; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#groot.lang { font-size: 40px; }
+#groot i { font-style: normal; color: var(--soft); opacity: .55; }
+#groot em { font-style: normal; color: var(--soft); font-size: .62em; margin-right: .18em; }
+#groot u { text-decoration: none; color: var(--soft); margin: 0 .06em; font-size: .8em; }
+#groot s { text-decoration: none; width: 2px; height: 46px; margin: 0 3px; border-radius: 1px; background: var(--rood); animation: k 1.1s steps(1) infinite; }
+#groot.vers span { border-radius: 10px; background: rgba(179,40,31,.15); padding: 4px 8px; }
+@keyframes k { 50% { opacity: 0; } }
+#snel { display: flex; gap: 10px; margin-top: 13px; }
+#snel:empty { display: none; }
+#snel button { flex: 1; height: 40px; border-radius: 20px; background: var(--paper); box-shadow: var(--op); font-size: 14px; font-weight: 550; white-space: nowrap; }
+#toets { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(44px, 7.4vh, 64px); gap: 12px; margin-top: 14px; }
+#toets button { border-radius: 22px; background: var(--paper); box-shadow: var(--op); font-size: 27px; transition: transform .08s, box-shadow .08s, opacity .15s; }
+#toets button.hulp { background: var(--put); font-size: 20px; color: var(--soft); font-weight: 500; }
+#toets button.klaar { grid-row: span 2; background: var(--ink); color: #fbf8f1; font-size: 17px; font-weight: 600; }
+#toets button:active, #snel button:active { transform: scale(.96); box-shadow: var(--in); }
+#toets button.klaar:active { box-shadow: none; }
+#toets button:disabled { opacity: .32; box-shadow: none; }
+#toets svg { width: 26px; height: 26px; display: block; margin: auto; }
+@media (max-height: 560px) { #groot { height: 44px; font-size: 38px; } #toets { gap: 8px; grid-auto-rows: 38px; margin-top: 8px; } #snel { margin-top: 8px; } #snel button { height: 32px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }`;
+  const WIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z"/><path d="m11.5 9.5 5 5m0-5-5 5"/></svg>';
+  const twee = n => String(n).padStart(2, '0'), aanraak = () => matchMedia('(pointer: coarse)').matches;
+  let host, R, F = null, tekst = '', vers = true, wacht = 0, klok = 0, lang = 0;   // F: het open veld. vers: de eerste toets vervangt wat er stond
+
+  const soort = x => {
+    if (!x || x.tagName !== 'INPUT' || x.disabled || x.readOnly || x.type === 'password' || 'geencb' in x.dataset) return '';
+    if (x.type === 'time') return 'uur';
+    if (x.inputMode === 'decimal') return 'geld';
+    return x.type === 'number' || x.inputMode === 'numeric' ? 'getal' : '';
+  };
+  const naam = x => {
+    const l = x.closest('label'), t = x.dataset.naam || x.getAttribute('aria-label') || (l && l.querySelector('span') && l.querySelector('span').textContent) || (/\p{L}/u.test(x.placeholder || '') ? x.placeholder : '');
+    return (t || { geld: 'Bedrag', uur: 'Uur', getal: 'Aantal' }[F.s]).trim();
+  };
+  const som = t => Math.round(t.split('+').reduce((a, x) => a + (parseFloat(x.replace(',', '.')) || 0), 0) * 100) / 100;
+  const geld = n => n.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const getal = () => parseFloat(String(F.x.value).replace(',', '.'));
+  const min = v => { const m = /^(\d\d):(\d\d)/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const hoogst = () => +F.x.max || +F.x.dataset.max || 9999, laagst = () => (F.x.min === '' ? 0 : +F.x.min || 0);
+  const duurT = m => (m >= 60 ? Math.floor(m / 60) + ' uur' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + m % 60 + ' min' : '');
+
+  // de waarde gaat meteen in het veld (input), het bewaren gebeurt op het einde (change)
+  function zet(w) { if (F.x.value !== w) { F.x.value = w; F.x.dispatchEvent(new Event('input', { bubbles: true })); } }
+  function bewaar(altijd) {
+    const { x } = F;
+    if (F.s === 'geld' && x.value) { const n = getal(); if (isFinite(n)) x.value = Number.isInteger(n) && !x.value.includes(',') ? String(n) : x.type === 'number' ? n.toFixed(2) : n.toFixed(2).replace('.', ','); }
+    if (altijd || x.value !== F.was) { F.was = x.value; x.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  function mag(c) {
+    const t = vers ? '' : tekst;
+    if (F.s === 'uur') return t.length === 1 ? t[0] !== '2' || c <= '3' : t.length === 2 ? c <= '5' : true;
+    if (F.s === 'geld') { const d = t.split('+').pop(); return !/,\d\d$/.test(d) && d.replace(',', '').length < 7; }
+    return (t + c).length <= String(hoogst()).length && +(t + c) <= hoogst();
+  }
+  function schrijf() {
+    if (F.s === 'geld') zet(!tekst ? '' : tekst.includes('+') ? String(som(tekst)).replace('.', F.x.type === 'number' ? '.' : ',') : F.x.type === 'number' ? tekst.replace(/,$/, '').replace(',', '.') : tekst);
+    else if (F.s === 'getal') zet(tekst);
+    else zet(tekst ? twee(tekst.slice(0, 2)) + ':' + tekst.slice(2).padEnd(2, '0') : '');
+    teken();
+  }
+  function cijfer(c) {
+    if (!mag(c)) return;
+    if (vers || (F.s === 'uur' && tekst.length >= 4)) tekst = '';
+    vers = false;
+    tekst = F.s === 'uur' && !tekst && c > '2' ? '0' + c : (tekst === '0' && F.s !== 'uur' && !F.x.dataset.nul ? '' : tekst) + c;
+    schrijf(); clearTimeout(wacht);
+    if (F.x._dan && tekst.length === (F.s === 'uur' ? 4 : String(hoogst()).length)) wacht = setTimeout(volgend, 380);
+  }
+  function minuten(mm) { const m = min(F.x.value); tekst = vers || !tekst ? twee(Math.floor((m || 0) / 60)) : twee(tekst.slice(0, 2)); vers = false; cijfer(mm[0]); cijfer(mm[1]); }
+  function stap(n) { const v = getal(); vast(String(Math.min(hoogst(), Math.max(laagst(), (isFinite(v) ? v : 0) + n)))); }
+  function vast(w) { zet(w); tekst = ''; vers = true; teken(); }
+  function wis(alles) { clearTimeout(wacht); tekst = alles || vers ? '' : tekst.slice(0, -1); vers = false; schrijf(); }
+  function komma() { if (vers) { tekst = ''; vers = false; } const d = tekst.split('+').pop(); if (!d.includes(',')) tekst += (d ? '' : '0') + ','; schrijf(); }
+  function plus() { if (vers) { const n = getal(); tekst = isFinite(n) ? String(n).replace('.', ',') : ''; vers = false; } if (tekst && !tekst.endsWith('+')) tekst = tekst.replace(/,$/, '') + '+'; schrijf(); }
+
+  const KNOP = {
+    geld: { b: ['+', 'Erbij tellen', plus], x: [',', 'Komma', komma], y: ['00', 'Dubbel nul', () => { cijfer('0'); cijfer('0'); }] },
+    uur: { b: ['nu', 'Het uur van nu', () => { const d = new Date(); vast(twee(d.getHours()) + ':' + twee(d.getMinutes())); }], x: [':00', 'Op het uur', () => minuten('00')], y: [':30', 'Half', () => minuten('30')] },
+    getal: { b: ['wis', 'Leegmaken', () => wis(true)], x: ['−', 'Eén minder', () => stap(-1)], y: ['+', 'Eén meer', () => stap(1)] }
+  };
+  const DUUR = [['30 min', 30], ['1 uur', 60], ['1u30', 90], ['2 uur', 120]];
+  function teken() {
+    const g = R.getElementById('groot'), kop = R.getElementById('kop').children, w = F.x.value, caret = '<s></s>';
+    kop[0].textContent = F.naam;
+    const reken = F.s === 'geld' && !vers && tekst.includes('+');
+    let h, n = 0, d = F.x._duurNu ? F.x._duurNu() : 0;
+    kop[1].textContent = reken ? tekst.replace(/\+/g, ' + ') : d > 0 && d < 1440 ? duurT(d) : '';
+    if (F.s === 'uur') {
+      if (vers && w) h = '<span>' + w.slice(0, 2) + '<u>u</u>' + w.slice(3, 5) + '</span>';
+      else { const p = vers ? 0 : tekst.length; h = [0, 1, 2, 3].map(i => (i === 2 ? '<u>u</u>' : '') + (i === p ? caret : '') + (i < p ? tekst[i] : '<i>0</i>')).join('') + (p === 4 ? caret : ''); }
+    } else if (F.s === 'geld') {
+      const v = getal(), t = (vers || reken) && isFinite(v) ? geld(v) : tekst ? Number(tekst.split(',')[0] || 0).toLocaleString('nl-BE') + (tekst.includes(',') ? ',' + tekst.split(',')[1] : '') : '';
+      h = '<em>€</em>' + (vers && t ? '<span>' + t + '</span>' : (t || '<i>0</i>') + caret); n = t.length + 1;
+    } else { const t = vers ? w.replace(/\D/g, '') : tekst; h = vers && t ? '<span>' + t + '</span>' : (t || '<i>0</i>') + caret; n = t.length; }
+    g.innerHTML = h; g.className = (vers && w ? 'vers' : '') + (n > 8 ? ' lang' : '');
+    R.querySelectorAll('[data-c]').forEach(b => { b.disabled = !mag(b.dataset.c); });
+  }
+  const snel = () => (F.x._duur ? DUUR.map(([t, m]) => [t, () => { F.x._duur(m); tekst = ''; vers = true; F.was = F.x.value; teken(); }]) : (F.x.dataset.snel || '').split(',').filter(Boolean).map(n => [n, () => vast(n)]));
+  function bouw() {
+    const K = KNOP[F.s], c = n => `<button data-c="${n}">${n}</button>`, h = q => `<button class="hulp" data-k="${q}" aria-label="${K[q][1]}">${K[q][0]}</button>`;
+    R.getElementById('toets').innerHTML = c(1) + c(2) + c(3) + `<button class="hulp" data-k="wis" aria-label="Laatste cijfer wissen">${WIS}</button>` + c(4) + c(5) + c(6) + h('b') + c(7) + c(8) + c(9) + `<button class="klaar" data-k="klaar">${F.x._dan ? 'Verder' : 'Klaar'}</button>` + h('x') + c(0) + h('y');
+    F.snel = snel(); const s = R.getElementById('snel'); s.replaceChildren();
+    for (const [t, f] of F.snel) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { tik(); f(); }; s.append(b); }
+  }
+  const tik = () => { try { navigator.vibrate && navigator.vibrate(8); } catch {} };
+  function maak() {
+    host = document.createElement('div'); host.id = 'cijferblok'; host.hidden = true;
+    if ('popover' in host) host.popover = 'manual';
+    R = host.attachShadow({ mode: 'open' });
+    R.innerHTML = `<style>${CSS}</style><div id="pad" role="dialog" aria-label="Toetsenblok"><button id="greep" aria-label="Sluiten"></button><div id="toon"><div id="kop"><span></span><span></span></div><div id="groot" aria-live="polite"></div></div><div id="snel"></div><div id="toets"></div></div>`;
+    const T = R.getElementById('toets'), G = R.getElementById('greep'), P = R.getElementById('pad');
+    T.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled || !F) return; tik(); const k = b.dataset.k; if (b.dataset.c) cijfer(b.dataset.c); else if (k === 'wis') wis(); else if (k === 'klaar') klaar(); else KNOP[F.s][k][2](); };
+    T.addEventListener('pointerdown', e => { if (e.target.closest('[data-k=wis]')) lang = setTimeout(() => { if (F) { wis(true); tik(); } }, 500); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => T.addEventListener(t, () => clearTimeout(lang)));
+    let y0 = null;   // het streepje omlaag vegen = sluiten
+    G.addEventListener('pointerdown', e => { y0 = e.clientY; G.setPointerCapture(e.pointerId); });
+    G.addEventListener('pointermove', e => { if (y0 !== null) P.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
+    ['pointerup', 'pointercancel'].forEach(t => G.addEventListener(t, e => { const weg = y0 !== null && e.clientY - y0 > 60; y0 = null; P.style.transform = ''; if (weg) dicht(); }));
+    G.onclick = e => { if (e.detail === 0) dicht(); };
+    // wat op het blok gebeurt, mag de app eronder niet merken (vegen, bladeren, buiten tikken)
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'wheel'].forEach(t => host.addEventListener(t, e => { e.stopPropagation(); if (t === 'mousedown' || t === 'contextmenu') e.preventDefault(); }));
+  }
+  function open(x, opt = {}) {
+    const s = soort(x);
+    if (!s || !aanraak()) return false;
+    if (F && F.x === x) return true;
+    if (F) sluit(false);
+    if (!x.isConnected) return true;
+    if (!host) maak();
+    const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur();   // het gewone toetsenbord weg
+    F = { x, s, was: x.value, altijd: !!opt.altijd }; F.naam = opt.naam || naam(x); tekst = ''; vers = true;
+    const thuis = x.closest('dialog[open]') || document.fullscreenElement || document.body;
+    if (host.parentNode !== thuis) thuis.append(host);
+    host.hidden = false; try { if (host.showPopover && !host.matches(':popover-open')) host.showPopover(); } catch {}
+    bouw(); teken(); x.classList.add('cb-nu');
+    clearInterval(klok); klok = setInterval(() => { if (F && (!F.x.isConnected || !host.isConnected || !host.getClientRects().length)) sluit(true); }, 300);
+    const r = x.getBoundingClientRect(), vrij = innerHeight - R.getElementById('pad').offsetHeight;
+    if (r.height > 4 && (r.bottom > vrij - 10 || r.top < 0)) { let p = x.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; (p || window).scrollBy({ top: r.bottom - vrij + 40, behavior: 'smooth' }); }
+    return true;
+  }
+  function sluit(weg) {   // weg: het veld bestaat niet meer, dan is er niets te bewaren
+    clearTimeout(wacht); clearInterval(klok); clearTimeout(lang);
+    const f = F; if (!f) return;
+    f.x.classList.remove('cb-nu');
+    if (!weg) bewaar(f.klaar && f.altijd);
+    F = null;
+  }
+  function dicht() { if (!F) return; sluit(false); if (F) return; try { host.hidePopover && host.hidePopover(); } catch {} host.hidden = true; }
+  function volgend() { const n = F && F.x._dan; if (n) open(n); }
+  function klaar() {
+    if (F.x._dan) { volgend(); return; }
+    const x = F.x, form = x.form; F.klaar = true; dicht();
+    if (form && x.value && form.querySelectorAll('input:not([type=hidden]),select,textarea').length === 1) form.requestSubmit();   // "Ga naar p."
+  }
+  const doel = e => { const t = e.target, x = t && t.closest && (t.closest('input') || (t.closest('label') || {}).control); return soort(x) ? x : null; };
+  document.addEventListener('pointerdown', e => {
+    if (!F || e.target === host) return;
+    if (doel(e)) return;
+    const rand = e.target.tagName === 'DIALOG'; dicht();
+    if (rand) { const stop = q => { q.stopImmediatePropagation(); q.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 600); }   // naast het venster tikken sluit eerst enkel het blok
+  }, true);
+  document.addEventListener('mousedown', e => { if (aanraak() && soort(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('click', e => { if (aanraak() && soort(e.target) && open(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('focusin', e => { if (aanraak() && soort(e.target)) { const x = e.target; x.blur(); open(x); } });
+  document.addEventListener('keydown', e => {
+    if (!F || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (/^\d$/.test(k)) cijfer(k); else if (k === 'Backspace') wis(); else if (k === 'Escape') dicht(); else if (k === 'Enter') klaar();
+    else if (F.s === 'geld' && (k === ',' || k === '.')) komma(); else if (F.s === 'geld' && k === '+') plus(); else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  return { open, dicht };
+})();
+</script>
+<!-- /cijferblok -->
 <script>
 // gedeeld toestel (ingesteld in je journal): niets bewaren, alles enkel in dit tabblad
 (() => { try {   // enkel een vertrouwd toestel bewaart iets; anders leeft alles in dit tabblad en is het weg als je het sluit
