@@ -1077,5 +1077,16 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && !$('#dlg').open
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
+<script>/* geopend vanuit de journal-app: met Esc ga je daar weer naartoe. Kwam je ergens anders vandaan, dan doet dit niets */
+{ let van = false; try { van = /^\/journal\//.test(new URL(document.referrer || 'x:').pathname) && new URL(document.referrer).origin === location.origin; if (van) sessionStorage.setItem('van-journal', '1'); } catch {}
+  let ook = van; try { ook = van || !!sessionStorage.getItem('van-journal'); } catch {}
+  if (ook) addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.repeat || document.fullscreenElement || document.querySelector('.open, dialog[open], .k-dek') || document.activeElement?.value) return;   // eerst sluit wat er openstaat, en wat je typt blijft staan
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      if (!van) { location.href = '/journal/'; return; }
+      const t = setTimeout(() => { location.href = '/journal/'; }, 500); addEventListener('pagehide', () => clearTimeout(t), { once: true }); history.back();
+    });
+  }, true); }</script>
 </body>
 </html>
