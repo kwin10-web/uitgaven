@@ -696,7 +696,7 @@ const tabKey = () => `fin-tab-${S.jaar}-${tabNaam()}`;
 async function laadInfo(stil) {
   const c = ls.json(infoKey(), null);
   if (c) { S.info = c; }
-  try { S.info = await api('info', { jaar: S.jaar }); ls.set(infoKey(), JSON.stringify(S.info)); }
+  try { S.info = await api('info', { jaar: S.jaar }); ls.set(infoKey(), JSON.stringify(S.info)); vulAan(); }
   catch (e) { if (!c && !stil) toast(navigator.onLine ? e.message : 'Offline: nog niets bewaard op dit toestel', 4000); if (!c) S.info = null; }
 }
 // de vorige maand alvast ophalen, zodat terugbladeren meteen gaat
@@ -827,7 +827,10 @@ function sectie(titel, som, lst, cls = '', leeg) {
   if (!lst.length && leeg) box.append(el('div', 'empty', leeg));
   $('#lijst').append(h, box);
 }
+let TEKEN = false;   // er kwam iets binnen terwijl je ingaf: hertekenen zodra het blad dicht is
 function teken() {
+  if ($('#dlg').open) { TEKEN = true; return; }
+  TEKEN = false;
   $('#cur span').textContent = S.reis || MAAND_L[S.maand] + (S.jaar === nu.getFullYear() ? '' : ' ' + S.jaar);
   $('#vorige').hidden = $('#volgende').hidden = !!S.reis; $('#reisweg').hidden = !S.reis;
   const rijen = rijenMetWacht(), echt = rijen.filter(r => !r.start && typeof r.bedrag === 'number');
@@ -910,10 +913,39 @@ function vulDatum() {
   const d = $('#datum').value || vandaag(), g = new Date(); g.setDate(g.getDate() - 1);
   $('#dlab').textContent = (d === vandaag() ? 'vandaag' : d === iso(g) ? 'gisteren' : dagLabel(d));
   $('#rpil').hidden = !S.reis; $('#rpil').textContent = 'reis: ' + S.reis;
+  setTimeout(onthoudConcept);
 }
 const soortSeg = segment($('#soort'), b => { F.soort = b.dataset.s; });
 function zetSoort(s) { F.soort = s; soortSeg.zet($(`#soort [data-s=${s}]`)); }
-function openForm(r) {
+// wat je aan het typen bent, blijft bewaard tot je het bewaart of zelf wegklikt: ook als de app intussen herlaadt
+const CONCEPT = 'fin-concept', CONCEPT_MS = 30 * 60e3;
+const wisConcept = () => { try { localStorage.removeItem(CONCEPT); } catch {} };
+const concept = () => { const c = ls.json(CONCEPT, null); return c && Date.now() - c.t < CONCEPT_MS ? c : null; };
+function onthoudConcept() {
+  if (!$('#dlg').open || F.rij || F.klaar) return;
+  const c = { t: Date.now(), bedrag: $('#bedrag').value, wie: $('#wie').value, notitie: $('#notitie').value, datum: $('#datum').value, soort: F.soort, cat: F.cat, status: F.status, zelfCat: F.zelfCat, zelfMeth: F.zelfMeth, reis: S.reis, jaar: S.jaar, maand: S.maand };
+  if (c.bedrag || c.wie || c.notitie || (c.cat && c.zelfCat)) ls.set(CONCEPT, JSON.stringify(c)); else wisConcept();
+}
+function zetConcept(c) {
+  $('#bedrag').value = c.bedrag; $('#wie').value = c.wie; $('#notitie').value = c.notitie; $('#datum').value = c.datum;
+  if (c.notitie) { $('#notveld').hidden = false; $('#nplus').hidden = true; }
+  F.cat = c.cat; F.status = c.status; F.zelfCat = c.zelfCat; F.zelfMeth = c.zelfMeth; zetSoort(c.soort); vulDatum();
+}
+let ZELF = false;   // het blad ging dicht omdat jij dat vroeg
+function dichtForm() { if (!$('#dlg').open) return; ZELF = true; $('#dlg').close(); }
+$('#dlg').addEventListener('close', () => {
+  if (!ZELF) { $('#dlg').showModal(); return; }   // iets anders sloot het: meteen terug, met alles erin
+  ZELF = false; if (TEKEN) teken();
+});
+for (const t of ['input', 'change', 'click']) $('#frm').addEventListener(t, () => setTimeout(onthoudConcept));
+function vulAan() {   // je sheet is geladen terwijl het blad openstaat
+  if (!$('#dlg').open) return;
+  if (!F.zoek || !$('#cats').children.length) vulCats();
+  if (!F.zelfMeth) F.status = methNaam(String(F.status).toLowerCase()); vulMeth();
+  if (!F.rij && !F.zelfCat && $('#wie').value) { const g = raad($('#wie').value); if (g && g.cat) { F.cat = g.cat; vulCats(); } }
+}
+function openForm(r, terug) {
+  if ($('#dlg').open) return;
   if (r && r.wacht) { toast('Wacht nog op internet'); return; }
   const f = $('#frm'); f.reset();
   F.rij = r ? r.rij : null; F.was = r ? { wie: r.wie, bedrag: r.bedrag } : null;
@@ -926,10 +958,11 @@ function openForm(r) {
   const standaard = S.reis || (S.jaar === nu.getFullYear() && S.maand === nu.getMonth()) ? vandaag() : iso(new Date(S.jaar, S.maand, 1));
   $('#datum').value = r ? r.datum : standaard;
   vulDatum();
+  const c = r ? null : terug || concept(); if (c) zetConcept(c);
   $('#wis').hidden = !F.rij;
   $('#bewaar').textContent = F.rij ? 'Wijziging bewaren' : 'Bewaren';
-  $('#dlg').showModal(); $('#frm').scrollTop = 0;
-  vulCats(); vulMeth(); soortSeg.direct();
+  ZELF = false; $('#dlg').showModal(); $('#frm').scrollTop = 0;
+  vulCats(); vulMeth(); soortSeg.direct(); onthoudConcept();
   if (!r) setTimeout(() => $('#bedrag').focus(), 60);
 }
 function parseBedrag(s) {
@@ -978,14 +1011,17 @@ $('#wie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventD
 $('#notitie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bewaar(); } });
 // wegklikken: met een bedrag én een categorie (of aan/van) wordt het bewaard, anders gaat het weg
 function wegklik() {
-  if (F.rij) { $('#dlg').close(); return; }   // een bestaande rij: wegklikken = niets veranderen
+  if (F.rij) { dichtForm(); return; }   // een bestaande rij: wegklikken = niets veranderen
   const v = parseBedrag($('#bedrag').value);
   if (isFinite(v) && v !== 0 && (F.cat || $('#wie').value.trim())) bewaar();
-  else { const iets = $('#bedrag').value || $('#wie').value; $('#dlg').close(); if (iets) toast('Niet bewaard (geen bedrag of categorie)', 2200); }
+  else {
+    onthoudConcept(); const c = concept(); wisConcept(); dichtForm();
+    if (c) toast('Niet bewaard', 6000, 'Verder ingeven', () => openForm(null, c));
+  }
 }
 $('#sluit').onclick = wegklik;
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) wegklik(); });
-$('#dlg').addEventListener('cancel', e => { e.preventDefault(); if (POP) POP.dicht(); else wegklik(); });   // Esc / terugknop
+$('#dlg').addEventListener('cancel', e => { e.preventDefault(); if (POP && e.cancelable) POP.dicht(); else wegklik(); });   // Esc / terugknop
 $('#frm').onsubmit = e => { e.preventDefault(); bewaar(); };
 const nieuwUid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[-.]/g, '').slice(0, 20);
 async function bewaar() {
@@ -996,7 +1032,7 @@ async function bewaar() {
   const datum = $('#datum').value || vandaag(), d = new Date(datum + 'T12:00');
   const tab = S.reis || MAAND[d.getMonth()];
   const body = { jaar: S.reis ? S.jaar : d.getFullYear(), tab, datum, wie: $('#wie').value.trim(), bedrag: F.soort === 'uit' ? -Math.abs(v) : Math.abs(v), status: F.status, cat: F.cat, notitie: $('#notitie').value.trim() };
-  $('#dlg').close();
+  wisConcept(); dichtForm();
   if (F.rij) {   // een bestaande rij blijft in zijn tabblad
     Object.assign(body, { rij: F.rij, was: F.was, tab: tabNaam(), jaar: S.jaar });
     onthoud(body);
@@ -1046,7 +1082,7 @@ async function stuur(wat, body, melding) {
 }
 $('#wis').onclick = () => venster($('#wis'), 'Verwijderen?', [$('#wie').value.trim() || zonder(F.cat), bedragT(F.was.bedrag || 0)].filter(Boolean).join(', ') + ' gaat ook uit je sheet.', [['Behouden'], ['Verwijderen', async () => {
   F.klaar = true;
-  $('#dlg').close();
+  dichtForm();
   await stuur('wis', { jaar: S.jaar, tab: tabNaam(), rij: F.rij, was: F.was });
   laadTab();
 }, 'wis']]);
@@ -1194,11 +1230,12 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && $('#jaar').hidd
   netwerk();
   // meteen tonen wat er op dit toestel bewaard is; je sheet ververst het daarna stil
   { const c = ls.json(infoKey(), null); if (c) { S.info = c; } S.tab = ls.json(tabKey(), null); teken(); }
+  const c = concept(); if (c && c.reis) { S.reis = c.reis; S.jaar = c.jaar; S.maand = c.maand; }
   await link();
   laadInfo(); laadTab();
   verstuurWachtrij();
   setTimeout(vooraf, 4000);
-  if (new URLSearchParams(location.search).has('nieuw')) openForm(null);
+  if (c || new URLSearchParams(location.search).has('nieuw')) openForm(null);   // of je was nog iets aan het ingeven
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
