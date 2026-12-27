@@ -160,7 +160,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
   body { padding-bottom: 60px; } main { width: min(1060px, 100%); padding: 26px 32px 0; display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 0 56px; align-items: start; }
   .links { position: sticky; top: 26px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: none; padding: 12px 12px 16px; margin: -12px -12px 0; display: flex; flex-direction: column; } .links > * { flex: none; } .links > :is(.kop, #plus) { order: -1; } #lijst { padding-top: 12px; }
   .k #plus { position: static; width: 100%; height: 48px; border-radius: 24px; margin-bottom: 18px; } #plus svg { width: 18px; height: 18px; } #plus span { display: inline; }
-  #mgraf { --hoog: 210px; } .k #jaar #maandkaart { padding: 20px 22px; }
+  .k #mgraf { height: 300px; } .k #jaar #maandkaart { padding: 20px 22px; }
   .k-melding { bottom: 28px; } @media (hover: hover) { .k .row:hover .w { color: var(--accent); } }
 }
 
@@ -174,14 +174,13 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .staaf .vak { display: flex; align-items: flex-end; justify-content: center; gap: 2px; width: 100%; height: 104px; }
 .staaf i { width: 36%; max-width: 13px; min-height: 2px; border-radius: 4px 4px 2px 2px; box-shadow: var(--op1); transition: height .5s var(--uit); } .uit { background: var(--k1); } .in { background: var(--k2); }
 .staaf .top { -webkit-mask: linear-gradient(#000 0 9px, transparent 9px 12px, #000 12px); mask: linear-gradient(#000 0 9px, transparent 9px 12px, #000 12px); }
-/* enkel de uitgaven, maand per maand */
+/* de uitgaven per maand: elk jaar een lijn, over elkaar, zoals de grafiek bij films en series */
 .k #jaar #maandkaart { padding: 18px; } .k #jaar #maandkaart[hidden] { display: none; } .mkop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; } .mkop b { font: 600 16px/1.3 var(--font-titel); }
-#mgraf { --hoog: 150px; position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; margin: 14px -6px 8px; }
-.k .mstaaf { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border-radius: 12px; font-size: 13px; color: var(--mut); } .mstaaf .vak { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; width: 100%; height: calc(var(--hoog) + 24px); }
-.mstaaf i { width: 62%; max-width: 44px; border-radius: 7px 7px 3px 3px; background: var(--k1); box-shadow: var(--op1); transition: height .5s var(--uit), opacity .2s; } .mstaaf b { font-weight: 500; line-height: 19px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; position: relative; z-index: 1; padding: 0 4px; border-radius: 6px; background: var(--paper); }
-.mstaaf:nth-child(-n+2) b { align-self: flex-start; } .mstaaf:nth-child(n+11):nth-child(-n+12) b { align-self: flex-end; } @media (min-width: 860px) { .k .mstaaf .vak b { align-self: center; } }
-.kiest .mstaaf[aria-pressed=false] i { opacity: .38; } .k .mstaaf[aria-pressed=true] { color: var(--ink); font-weight: 600; } .k .mstaaf.nu > span:last-child { color: var(--accent); font-weight: 600; }
-#mlijn { position: absolute; left: 6px; right: 6px; border-top: 1.5px dashed var(--mut); opacity: .7; pointer-events: none; }
+#mgraf { height: 230px; margin: 14px 0 8px; } #mgraf svg { display: block; width: 100%; height: 100%; overflow: visible; font-size: 13px; }
+#mgraf :is(text, .tik) { stroke: none; } #mgraf text { fill: var(--mut); font-variant-numeric: tabular-nums; } #mgraf .ya { text-anchor: end; } #mgraf .xa { text-anchor: middle; } #mgraf .xa.nu { fill: var(--accent); font-weight: 600; } #mgraf .xa.kies { fill: var(--ink); font-weight: 600; }
+#mgraf .g { stroke: color-mix(in srgb, var(--ink) 13%, transparent); } #mgraf .td { stroke: var(--mut); stroke-dasharray: 3 4; } #mgraf .ln { fill: none; stroke: var(--sc); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } #mgraf .dt { fill: var(--sc); stroke: var(--paper); stroke-width: 1.5; }
+#mgraf g { transition: opacity .2s; } #mgraf .weg { opacity: .13; } #mgraf .tik { fill: transparent; cursor: pointer; }
+#mjaren { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0 -12px 4px; } .k #mjaren button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 14px; font-size: 15px; font-variant-numeric: tabular-nums; } #mjaren i { width: 10px; height: 10px; border-radius: 50%; background: var(--sc); } #mjaren b { font-weight: 600; } #mjaren span { color: var(--mut); } .k #mjaren button[aria-pressed=true] { background: var(--put); box-shadow: var(--in); }
 .uitleg { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-top: 10px; } .uitleg span { display: flex; align-items: center; gap: 7px; } .uitleg i { width: 10px; height: 10px; border-radius: 4px; } .k .uitleg .stil { margin: -6px -14px -6px auto; padding: 0 14px; color: var(--accent); }
 .k #jaar .blok { padding: 0 18px; } .k .blokkop { display: grid; grid-template-columns: minmax(0, 1fr) auto 15px; gap: 12px; align-items: center; width: 100%; min-height: 58px; text-align: left; }
 .blokkop b { font: 600 16px/1.3 var(--font-titel); } .blokkop b::first-letter { text-transform: uppercase; } .blokkop span { font-weight: 600; font-variant-numeric: tabular-nums; } .k .blokkop svg { width: 15px; color: var(--mut); transition: transform var(--rustig) var(--uit); } .k .blokkop[aria-expanded=true] svg { transform: scaleY(-1); }
@@ -265,6 +264,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
   <section class="kaart" id="maandkaart" aria-label="Uitgaven per maand" hidden>
     <div class="mkop"><b>Uitgaven per maand</b><span class="k-klein" id="mgem"></span></div>
     <div id="mgraf"></div>
+    <div id="mjaren"></div>
     <div class="k-klein">Zonder grote aankopen</div>
   </section>
   <div id="blokken"></div>
@@ -1126,9 +1126,8 @@ async function verstuurWachtrij() {
 }
 
 /* ---------------- overzicht: het tabblad "overzicht" van je sheet, een heel jaar ---------------- */
-const J = { jaar: S.jaar, d: null, maand: null, open: { uitgaven: true }, post: '' };   // maand: aangetikte maand, anders het hele jaar
+const J = { jaar: S.jaar, d: null, maand: null, open: { uitgaven: true }, post: '', licht: null };   // licht: aangetikt jaar in de grafiek; maand: aangetikte maand, anders het hele jaar
 const breed = matchMedia('(min-width: 1000px)');   // vanaf hier past de volledige tabel
-const ruim = matchMedia('(min-width: 860px)');
 const heel = n => Math.abs(n).toLocaleString('nl-BE', { maximumFractionDigits: 0 });
 const BLOK = { groot: [7, ANDER.groot], vast: [5, 'M5 11a7 7 0 0 1 12-4.500L19 8.500M19 4v4.500h-4.500M19 13a7 7 0 0 1-12 4.500L5 15.500M5 20v-4.500h4.500'], in: [2, ANDER.in], rek: [0, CAT['bank & administratie'][1]], uit: [1, ANDER.rest] };
 const soortBlok = n => (/^uitgaven/i.test(n) ? 'uit' : /^grote/i.test(n) ? 'groot' : /^vaste/i.test(n) ? 'vast' : /^inkomst/i.test(n) ? 'in' : 'rek');
@@ -1138,21 +1137,59 @@ const teken2 = (n, soort) => (Math.round(n * 100) === 0 ? '' : ['in', 'rek'].inc
 async function laadJaar() {
   const j = J.jaar, key = 'fin-overzicht-' + j, c = ls.json(key, null);
   J.d = c; tekenJaar();
-  try { const d = await api('overzicht', { jaar: j }); if (j !== J.jaar) return; J.d = d; ls.set(key, JSON.stringify(d)); tekenJaar(); }
+  try { const d = await api('overzicht', { jaar: j }); if (j !== J.jaar) return; J.d = d; ls.set(key, JSON.stringify(d)); tekenJaar(); laadJaren(); }
   catch (e) { if (j !== J.jaar || c) return; J.d = { fout: e.message === 'onbekend' ? 'Je Google-script kent het overzicht nog niet. Zet de nieuwe versie van het script online, dan verschijnt het hier.' : e.message }; tekenJaar(); }
 }
 function naarMaand(m, cat) { zichtSeg.zet($('#zicht [data-z=maand]')); toonZicht('maand'); scrollTo(0, 0); kiesTab(J.jaar, m, '', cat); }
-function tekenMaanden(uit, m) {   // enkel de uitgaven, op hun eigen schaal, met het gemiddelde als streepjeslijn
-  const G = $('#mgraf'), top = Math.max(1, ...uit), gevuld = uit.filter(n => n > 0), gem = gevuld.length ? somR(gevuld) / gevuld.length : 0, hoogste = uit.indexOf(top);
-  $('#maandkaart').hidden = !gevuld.length; $('#mgem').textContent = `gemiddeld ${eurK(gem)}`; G.classList.toggle('kiest', m != null); G.replaceChildren();
-  uit.forEach((n, i) => {
-    const b = el('button', 'mstaaf' + (J.jaar === nu.getFullYear() && i === nu.getMonth() ? ' nu' : '')), vak = el('span', 'vak'), x = el('i'); b.type = 'button'; b.setAttribute('aria-pressed', m === i);
-    b.title = `${MAAND_L[i]}: ${eurK(n)}`; b.setAttribute('aria-label', b.title); x.style.height = `calc(var(--hoog) * ${(Math.max(0, n) / top).toFixed(4)})`;
-    if (n > 0 && (ruim.matches || i === (m ?? hoogste))) vak.append(el('b', null, eurK(n)));   // op gsm is er enkel plaats voor de gekozen of de hoogste maand
-    vak.append(x); b.append(vak, el('span', null, breed.matches ? MAAND[i] : MAAND[i][0].toUpperCase())); b.onclick = () => { tik(); J.maand = m === i ? null : i; tekenJaar(); }; G.append(b);
-  });
-  const l = el('div'); l.id = 'mlijn'; l.style.top = `calc(28px + var(--hoog) * ${(1 - gem / top).toFixed(4)})`; G.append(l);
+// uitgaven zonder grote aankopen, per maand; in je sheet staan ze met een min
+const uitPer = d => { const b = d && d.blokken && d.blokken.find(b => soortBlok(b.naam) === 'uit'); return b ? MAAND.map((_, i) => -somR(b.rijen.map(r => r.m[i]))) : null; };
+let jarenKlaar = false;
+async function laadJaren() {   // de andere jaren, één keer per bezoek: van nu terug tot het eerste jaar zonder sheet
+  if (jarenKlaar) return; jarenKlaar = true;
+  for (let j = nu.getFullYear(); j > nu.getFullYear() - 8; j--) {
+    const key = 'fin-overzicht-' + j;
+    if (j !== J.jaar) { try { const d = await api('overzicht', { jaar: j }); ls.set(key, JSON.stringify(d)); } catch { break; } }
+    if (!$('#jaar').hidden) tekenMaanden();
+  }
 }
+const JAARKLEUR = [0, 1, 5, 3, 4, 2, 6, 7], jaarKleur = j => `var(--k${JAARKLEUR[(((j - 2025) % 8) + 8) % 8]})`;
+function tekenMaanden() {
+  const G = $('#mgraf'), L = $('#mjaren'), dit = nu.getFullYear(), lijnen = [];
+  for (let j = Math.max(dit, J.jaar); j > dit - 8; j--) {
+    const l = uitPer(j === J.jaar ? J.d : ls.json('fin-overzicht-' + j, null)); if (!l || !l.some(Boolean)) continue;
+    // het lopende jaar stopt bij deze maand
+    lijnen.unshift({ j, l: j < dit ? l : l.slice(0, Math.max(j === dit ? nu.getMonth() + 1 : 0, l.findLastIndex(Boolean) + 1)) });
+  }
+  $('#maandkaart').hidden = !lijnen.length; if (!lijnen.length) return;
+  if (!lijnen.some(x => x.j === J.licht)) J.licht = null;
+  const NS = 'http://www.w3.org/2000/svg', svgEl = document.createElementNS(NS, 'svg'), mk = (t, at, in_ = svgEl, txt) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; in_.append(e); return e; };
+  const W = G.clientWidth || 320, H = G.clientHeight || 230, l0 = 44, r0 = 10, t0 = 10, b0 = 26, alles = lijnen.flatMap(x => x.l), hoog = Math.max(1, ...alles), laag = Math.min(0, ...alles);
+  const ruw = hoog / 3, tien = 10 ** Math.floor(Math.log10(ruw)), stap = [1, 2, 2.5, 5, 10].map(n => n * tien).find(n => n >= ruw), top = Math.ceil(hoog / stap) * stap;
+  const X = i => l0 + 8 + i / 11 * (W - l0 - r0 - 16), Y = n => t0 + (top - n) / (top - laag) * (H - t0 - b0);
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`); svgEl.setAttribute('role', 'img'); svgEl.setAttribute('aria-label', 'Uitgaven per maand, ' + lijnen.map(x => x.j).join(' en '));
+  for (let n = 0; n <= top + .01; n += stap) { mk('line', { x1: l0, x2: W - r0, y1: Y(n), y2: Y(n), class: 'g' }); mk('text', { x: l0 - 8, y: Y(n) + 4, class: 'ya' }, svgEl, Math.round(n).toLocaleString('nl-BE')); }
+  const wijs = mk('line', { y1: t0, y2: H - b0, class: 'td' }), namen = MAAND.map((n, i) => mk('text', { x: X(i), y: H - 5 }, svgEl, breed.matches ? n : n[0].toUpperCase()));
+  lijnen.forEach(({ j, l }) => {
+    const g = mk('g', { class: J.licht && J.licht !== j ? 'weg' : '', style: '--sc: ' + jaarKleur(j) });
+    mk('path', { d: l.map((n, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(n).toFixed(1)).join(''), class: 'ln' }, g); l.forEach((n, i) => mk('circle', { cx: X(i), cy: Y(n), r: 3.6, class: 'dt' }, g));
+  });
+  // onder de grafiek: elk jaar met zijn gemiddelde, of met het bedrag van de maand die je aanwijst
+  const toon = m => {
+    wijs.style.display = m == null ? 'none' : ''; if (m != null) { wijs.setAttribute('x1', X(m)); wijs.setAttribute('x2', X(m)); }
+    namen.forEach((e, i) => e.setAttribute('class', 'xa' + (m === i ? ' kies' : J.jaar === dit && i === nu.getMonth() ? ' nu' : '')));
+    $('#mgem').textContent = m == null ? 'gemiddeld per maand' : MAAND_L[m];
+    L.replaceChildren(...lijnen.map(({ j, l }) => {
+      const b = el('button'), v = l.filter(Boolean), n = m == null ? somR(v) / v.length : l[m]; b.type = 'button'; b.style.setProperty('--sc', jaarKleur(j)); b.setAttribute('aria-pressed', J.licht === j); b.title = 'Toon enkel deze lijn';
+      b.append(el('i'), el('span', null, String(j)), el('b', null, n == null ? '–' : eurK(Math.round(n)))); b.onclick = () => { tik(); J.licht = J.licht === j ? null : j; tekenMaanden(); }; return b;
+    }));
+  };
+  const br = X(1) - X(0); MAAND.forEach((_, i) => {
+    const e = mk('rect', { x: X(i) - br / 2, y: 0, width: br, height: H, class: 'tik' }); e.onclick = () => { tik(); J.maand = J.maand === i ? null : i; tekenJaar(); };
+    e.onpointerenter = q => { if (q.pointerType === 'mouse') toon(i); }; });
+  svgEl.onpointerleave = q => { if (q.pointerType === 'mouse') toon(J.maand); };
+  toon(J.maand); G.replaceChildren(svgEl);
+}
+addEventListener('resize', () => { if (!$('#jaar').hidden && !$('#maandkaart').hidden) tekenMaanden(); });
 function tekenJaar() {
   const d = J.d, B = $('#blokken'), m = J.maand; $('#jaarkies').textContent = J.jaar; B.replaceChildren();
   $('#maandkaart').hidden = $('#jaarkaart').hidden = !d || !!d.fout || !d.blokken.length;
@@ -1170,7 +1207,7 @@ function tekenJaar() {
     [['uit', uit[i]], ['in', inn[i]]].forEach(([k, n]) => { const x = el('i', k + (Math.abs(n) > max ? ' top' : '')); x.style.height = Math.min(100, Math.abs(n) / max * 100) + '%'; vak.append(x); });
     b.append(vak, el('span', null, breed.matches ? naam : naam[0].toUpperCase())); b.onclick = () => { J.maand = m === i ? null : i; tekenJaar(); }; V.append(b);
   });
-  tekenMaanden(uit, m);
+  tekenMaanden();
   const o = $('#jopen'); o.hidden = m == null; if (m != null) { o.textContent = 'Open ' + MAAND_L[m]; o.onclick = () => naarMaand(m); }
   d.blokken.forEach(b => {
     const s = soortBlok(b.naam), vol = b.rijen.filter(r => r.totaal || r.m.some(Boolean)), leeg = b.rijen.filter(r => !vol.includes(r)); if (!vol.length) return;
@@ -1203,7 +1240,7 @@ function tekenJaar() {
     }
   });
 }
-for (const q of [breed, ruim]) q.addEventListener('change', () => { if (!$('#jaar').hidden) tekenJaar(); });
+breed.addEventListener('change', () => { if (!$('#jaar').hidden) tekenJaar(); });
 function toonZicht(z) { if (POP) POP.dicht(); $('#app').hidden = z === 'jaar'; $('#jaar').hidden = z !== 'jaar'; }
 const zichtSeg = segment($('#zicht'), b => { const z = b.dataset.z; toonZicht(z); scrollTo(0, 0); if (z === 'jaar') { J.jaar = S.jaar; J.maand = null; laadJaar(); } });
 const jaarStap = n => { J.jaar += n; J.maand = null; J.post = ''; laadJaar(); };
