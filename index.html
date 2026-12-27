@@ -177,17 +177,17 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .k #jaar .blok { padding: 0 18px; } .k .blokkop { display: grid; grid-template-columns: minmax(0, 1fr) auto 15px; gap: 12px; align-items: center; width: 100%; min-height: 58px; text-align: left; }
 .blokkop b { font: 600 16px/1.3 var(--font-titel); } .blokkop b::first-letter { text-transform: uppercase; } .blokkop span { font-weight: 600; font-variant-numeric: tabular-nums; } .k .blokkop svg { width: 15px; color: var(--mut); transition: transform var(--rustig) var(--uit); } .k .blokkop[aria-expanded=true] svg { transform: scaleY(-1); }
 .blokin { padding-bottom: 14px; } .vakjes { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
-.vakjes i { height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--c) var(--n), var(--put)); font-style: normal; } .vakjes i.weg { opacity: .55; } .vakjes i.kies { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+.post .vakjes { gap: 0; height: 10px; border-radius: 5px; } .vakjes i.weg { background: color-mix(in srgb, var(--paper) 55%, transparent); } .vakjes i.kies { border-radius: 5px; outline: 1.5px solid var(--ink); outline-offset: 1px; }
 .letters { padding-left: 32px; margin-bottom: 4px; text-align: center; font-size: 13px; color: var(--mut); } .letters .kies { color: var(--ink); font-weight: 600; }
 .k .post { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 5px 12px; align-items: center; width: 100%; min-height: 58px; padding: 9px 0; text-align: left; border-top: 1px solid var(--lijn); } .post b { font-weight: 600; font-variant-numeric: tabular-nums; } .post .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .post .vakjes { grid-column: 2/4; }
 .permaand { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; padding: 0 0 12px 32px; } .k .permaand > * { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: 15px; font-variant-numeric: tabular-nums; } .permaand span:first-child { color: var(--mut); }
 .leeg { padding-top: 10px; }
 .tabelvak { overflow-x: auto; margin: 0 -18px; padding: 0 18px 8px; }
-.jtabel { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 3px; font-size: 13px; font-variant-numeric: tabular-nums; } .jtabel th { font-weight: 500; color: var(--mut); padding: 0; } .jtabel th.kies, .jtabel th.kies button { color: var(--ink); font-weight: 700; }
+.jtabel { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; } .jtabel th { font-weight: 500; color: var(--mut); padding: 0; } .jtabel th.kies, .jtabel th.kies button { color: var(--ink); font-weight: 700; }
 .jtabel :is(td, th) { text-align: right; } .jtabel tbody th { text-align: left; color: var(--ink); font-size: 15px; font-weight: 400; padding-right: 8px; } .jtabel thead th:first-child { width: 19%; } .jtabel thead th:last-child { width: 96px; } .jtabel tbody th > span { display: flex; align-items: center; gap: 10px; } .jtabel tbody th span span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jtabel td { height: 34px; border-radius: 9px; padding: 0; } .jtabel td.v { background: color-mix(in srgb, var(--c) var(--n), var(--put)); } .jtabel td > :is(button, span) { display: flex; width: 100%; height: 34px; align-items: center; justify-content: flex-end; padding: 0 clamp(4px, .6vw, 8px); border-radius: 9px; white-space: nowrap; }
-.jtabel td.kies { outline: 1.5px solid var(--ink); } .jtabel td.t { font-weight: 600; font-size: 15px; padding-left: 10px; white-space: nowrap; } .k .jtabel thead button { width: 100%; min-height: 32px; padding: 0 8px; text-align: right; border-radius: 9px; }
-@media (hover: hover) { .k .jtabel :is(thead button, td button):hover { box-shadow: var(--op1); background: var(--paper); } }
+.jtabel td { height: 38px; padding: 0; } .jtabel tbody tr:nth-child(odd) > * { background: var(--put); } .jtabel tbody tr > :first-child { border-radius: 10px 0 0 10px; padding-left: 10px; } .jtabel tbody tr > :last-child { border-radius: 0 10px 10px 0; padding-right: 10px; } .jtabel thead th:last-child { padding-right: 10px; } .jtabel td > :is(button, span) { display: flex; width: 100%; height: 38px; align-items: center; justify-content: flex-end; padding: 0 clamp(4px, .6vw, 8px); border-radius: 9px; white-space: nowrap; }
+.jtabel td.kies { font-weight: 700; } .jtabel td.t { font-weight: 600; font-size: 15px; padding-left: 10px; white-space: nowrap; } .k .jtabel thead button { width: 100%; min-height: 32px; padding: 0 8px; text-align: right; border-radius: 9px; }
+@media (hover: hover) { .k .jtabel :is(thead button, td button):hover { color: var(--accent); } }
 @media (min-width: 860px) { #zicht { margin-top: 22px; } .k #jaar { padding: 14px 32px 0; } .jaarkaart { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 40px; align-items: center; } .staven { margin: 0; } .uitleg { grid-column: 2; } .k #jaar .blok, .tabelvak { padding-left: 22px; padding-right: 22px; } .tabelvak { margin: 0 -22px; } .jaarkaart { padding: 20px 22px; } }
 
 /* ingeven: een blad van onder op gsm, een venster op pc */
@@ -1115,7 +1115,8 @@ function tekenJaar() {
     kop.type = 'button'; kop.setAttribute('aria-expanded', open); kop.innerHTML = svg(['M6 9.500l6 6 6-6']); kop.prepend(el('b', null, b.naam), el('span', null, teken2(tot, s) + '€ ' + heel(tot))); kop.onclick = () => { tik(); J.open[b.naam] = !open; tekenJaar(); };
     k.append(kop); B.append(k); if (!open) return; k.append(bin);
     const top = Math.max(1, ...vol.flatMap(r => r.m.map(n => Math.abs(n || 0)))), klikt = s === 'uit' || s === 'groot';
-    const verf = (e, r, n) => { const v = s === 'uit' && catVan(r.naam); e.style.setProperty('--c', `var(--k${v ? v[0] : BLOK[s][0]})`); e.style.setProperty('--n', (n ? 14 + 50 * Math.sqrt(Math.abs(n) / top) : 0).toFixed(0) + '%'); };
+    // één lijn van januari tot december: hoe voller de kleur, hoe meer die maand
+    const lijnkleur = r => { const v = s === 'uit' && catVan(r.naam), c = `var(--k${v ? v[0] : BLOK[s][0]})`; return `linear-gradient(90deg, ${r.m.map((n, i) => `color-mix(in srgb, ${c} ${(n ? 18 + 72 * Math.sqrt(Math.abs(n) / top) : 0).toFixed(0)}%, var(--put)) ${((i + .5) / 12 * 100).toFixed(1)}%`).join(', ')})`; };
     const beeld = r => { const v = s === 'uit' && catVan(r.naam), e = el('i', 'ico'); e.innerHTML = svg([v ? v[1] : BLOK[s][1]]); e.style.color = `var(--k${v ? v[0] : BLOK[s][0]})`; return e; };
     (breed.matches ? tabel : lijst)(); if (leeg.length) bin.append(el('div', 'k-klein leeg', 'Nog leeg: ' + leeg.map(r => zonder(r.naam).trim()).join(', ')));
     function tabel() {   // pc: dezelfde tabel als in je sheet
@@ -1123,7 +1124,7 @@ function tekenJaar() {
       MAAND.forEach((x, i) => { const c = el('th', m === i ? 'kies' : ''), q = el('button', null, x); c.scope = 'col'; q.type = 'button'; q.title = 'Open ' + MAAND_L[i]; q.onclick = () => naarMaand(i); c.append(q); h.append(c); }); const tt = el('th', null, 'totaal'); tt.scope = 'col'; h.append(tt); kopt.append(h);
       vol.forEach(r => {
         const rij = el('tr'), c = el('th'), w = el('span'); c.scope = 'row'; w.append(beeld(r), el('span', null, zonder(r.naam))); w.title = zonder(r.naam); c.append(w); rij.append(c);
-        r.m.forEach((n, i) => { const x = el('td', (n ? 'v' : '') + (m === i && n ? ' kies' : '')); if (n) { const q = el(klikt ? 'button' : 'span', null, teken2(n, s) + heel(n)); q.title = `${zonder(r.naam)}, ${MAAND_L[i]}: ${teken2(n, s)}€ ${Math.abs(n).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; if (klikt) { q.type = 'button'; q.onclick = () => naarMaand(i, r.naam); } x.append(q); verf(x, r, n); } rij.append(x); });
+        r.m.forEach((n, i) => { const x = el('td', m === i ? 'kies' : ''); if (n) { const q = el(klikt ? 'button' : 'span', null, teken2(n, s) + heel(n)); q.title = `${zonder(r.naam)}, ${MAAND_L[i]}: ${teken2(n, s)}€ ${Math.abs(n).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; if (klikt) { q.type = 'button'; q.onclick = () => naarMaand(i, r.naam); } x.append(q); } rij.append(x); });
         rij.append(el('td', 't', teken2(r.totaal, s) + '€ ' + heel(r.totaal))); body.append(rij);
       });
       t.append(kopt, body); vak.append(t); bin.append(vak);
@@ -1132,7 +1133,7 @@ function tekenJaar() {
       const L = el('div', 'vakjes letters'); MAAND.forEach((x, i) => L.append(el('span', m === i ? 'kies' : '', x[0].toUpperCase()))); bin.append(L);
       vol.forEach(r => {
         const id = b.naam + '|' + r.naam, uitk = J.post === id, q = el('button', 'post'), z = el('span', 'vakjes'), n = m == null ? r.totaal : r.m[m] || 0; q.type = 'button'; q.setAttribute('aria-expanded', uitk);
-        r.m.forEach((x, i) => { const e = el('i', m === i ? 'kies' : m == null ? '' : 'weg'); verf(e, r, x); z.append(e); });
+        z.style.background = lijnkleur(r); r.m.forEach((x, i) => z.append(el('i', m === i ? 'kies' : m == null ? '' : 'weg')));
         q.append(beeld(r), el('span', 'n', zonder(r.naam)), el('b', null, n ? teken2(n, s) + '€ ' + heel(n) : '–'), z); q.onclick = () => { tik(); J.post = uitk ? '' : id; tekenJaar(); }; bin.append(q);
         if (uitk) { const P = el('div', 'permaand'); r.m.forEach((x, i) => { if (!x) return; const e = el(klikt ? 'button' : 'div'); if (klikt) { e.type = 'button'; e.onclick = () => naarMaand(i, r.naam); } e.append(el('span', null, MAAND[i]), el('span', null, teken2(x, s) + '€ ' + Math.abs(x).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); P.append(e); }); bin.append(P); }
       });
