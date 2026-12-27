@@ -4,8 +4,8 @@
   "start_url": "./?nieuw",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3efe8",
-  "theme_color": "#f3efe8",
+  "background_color": "#f3eee5",
+  "theme_color": "#f3eee5",
   "icons": [
     {
       "src": "app-192.png",
