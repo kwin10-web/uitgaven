@@ -1,5 +1,5 @@
 // Uitgaven: de app zelf meteen openen, ook zonder internet (je gegevens komen uit je sheet)
-const C = 'uitgaven-14';
+const C = 'uitgaven-15';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'manifest.webmanifest', 'app-192.png', 'montserrat.woff2'].map(u => new Request(u, { cache: 'reload' }))).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // de oude bewaarde versie mag weg zodra de nieuwe er volledig is (enkel die van uitgaven: journal deelt dezelfde opslag)

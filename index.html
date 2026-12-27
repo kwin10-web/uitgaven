@@ -199,13 +199,13 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 @media (min-width: 860px) { #zicht { margin-top: 22px; } .k #jaar { padding: 14px 32px 0; } .jaarkaart { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 40px; align-items: center; } .staven { margin: 0; } .uitleg { grid-column: 2; } .k #jaar .blok, .tabelvak { padding-left: 22px; padding-right: 22px; } .tabelvak { margin: 0 -22px; } .jaarkaart { padding: 20px 22px; } }
 
 /* ingeven: een blad van onder op gsm, een venster op pc */
-#dlg { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
-#dlg[open] { display: flex; align-items: flex-end; justify-content: center; } #dlg::backdrop { background: var(--waas); opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; } #dlg[open]::backdrop { opacity: 1; }
-#dlg { transition: display .2s allow-discrete, overlay .2s allow-discrete; }
+:is(#dlg, #vdlg) { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
+:is(#dlg, #vdlg)[open] { display: flex; align-items: flex-end; justify-content: center; } :is(#dlg, #vdlg)::backdrop { background: var(--waas); opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; } :is(#dlg, #vdlg)[open]::backdrop { opacity: 1; }
+:is(#dlg, #vdlg) { transition: display .2s allow-discrete, overlay .2s allow-discrete; }
 .sheet { position: relative; width: min(480px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--paper); box-shadow: var(--zweef); transform: translateY(100%); transition: transform .2s var(--uit); }
-#dlg[open] .sheet { transform: translateY(calc(var(--op-blok, 0px) * -1)); transition-duration: .34s; }
-@starting-style { #dlg[open] .sheet { transform: translateY(100%); } #dlg[open]::backdrop { opacity: 0; } }
-@media (min-width: 700px) { #dlg[open] { align-items: center; } .sheet { border-radius: var(--r-venster); padding: 22px; transform: translateY(24px); opacity: 0; transition: transform .2s var(--uit), opacity .16s; } #dlg[open] .sheet { opacity: 1; } @starting-style { #dlg[open] .sheet { transform: translateY(24px); opacity: 0; } } }
+:is(#dlg, #vdlg)[open] .sheet { transform: translateY(calc(var(--op-blok, 0px) * -1)); transition-duration: .34s; }
+@starting-style { :is(#dlg, #vdlg)[open] .sheet { transform: translateY(100%); } :is(#dlg, #vdlg)[open]::backdrop { opacity: 0; } }
+@media (min-width: 700px) { :is(#dlg, #vdlg)[open] { align-items: center; } .sheet { border-radius: var(--r-venster); padding: 22px; transform: translateY(24px); opacity: 0; transition: transform .2s var(--uit), opacity .16s; } :is(#dlg, #vdlg)[open] .sheet { opacity: 1; } @starting-style { :is(#dlg, #vdlg)[open] .sheet { transform: translateY(24px); opacity: 0; } } }
 .sheet > * { flex: none; }
 .sheet-h { display: flex; align-items: center; gap: 6px; margin-right: -8px; } .sheet-h .k-seg { flex: 1; }
 .amt { display: flex; align-items: center; justify-content: center; gap: 8px; height: 88px; padding: 0 16px; border-radius: 24px; background: var(--put); box-shadow: var(--in); font: 200 54px/1 var(--font-titel); letter-spacing: -.04em; cursor: text; outline: 1.5px solid transparent; outline-offset: 2px; transition: outline-color .2s; } .amt:is(:focus-within, :has(.cb-nu)) { outline-color: var(--accent); } .amt span { font-size: 30px; color: var(--mut); }
@@ -219,12 +219,19 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .onder { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; } .k .onder .stil { padding: 0 8px; }
 .acts { display: flex; gap: 12px; } .acts .hoofd { flex: 1; min-height: 50px; border-radius: 25px; } .k .acts #wis { color: var(--rood); }
 
+/* vaste kosten en het begin van je spaarrekening aanpassen */
+#vdlg h2 { flex: 1; font: 600 18px/1.3 var(--font-titel); padding-left: 4px; } #vdlg [hidden] { display: none; }
+.vrij { display: flex; align-items: center; gap: 8px; } .vrij .k-veld { flex: 1; } .k .vrij .k-knop { padding: 0 14px; font-size: 15px; white-space: nowrap; }
+#vmaand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .k #vmaand input { padding-left: 16px; padding-right: 10px; } #vmaand .k-veld > span { left: 16px; }
+#vsaldo { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; } #vsaldo b { font-weight: 600; font-variant-numeric: tabular-nums; } .k #vwis { color: var(--rood); }
+.k .blokin .voeg { margin: 6px 0 0 -14px; padding: 0 14px; color: var(--accent); } .k .jtabel tbody th button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; text-align: left; font-size: 15px; }
+
 /* slot */
 .gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
 .gate > * { width: min(320px, 100%); display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: stretch; } .gate svg { width: 28px; height: 28px; margin: 0 auto; color: var(--mut); } .gate p { color: var(--mut); } .gate .msg { color: var(--accent); min-height: 1.45em; font-size: 13px; } .gate a { color: var(--mut); font-size: 15px; font-weight: 500; min-height: 44px; display: grid; place-items: center; text-decoration: none; }
 .pdots { display: flex; gap: 14px; justify-content: center; height: 22px; align-items: center; } .pdots i { width: 14px; height: 14px; border-radius: 50%; background: var(--put); box-shadow: var(--in1); transition: background-color .15s; } .pdots i.on { background: var(--accent-vlak); box-shadow: none; }
 .ppad { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 58px; gap: 14px; } .k .ppad button { border-radius: 22px; background: var(--paper); box-shadow: var(--op); font: 400 24px var(--font-titel); display: grid; place-items: center; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit); } .k .ppad button:active { transform: scale(.95); box-shadow: var(--in); transition-duration: .05s; } .k .ppad .leeg { visibility: hidden; } .k .ppad .hulp { background: none; box-shadow: var(--plat); color: var(--mut); }
-@media (prefers-reduced-motion: reduce) { .k, .k *, .k *::before, .k *::after, #dlg::backdrop { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .k, .k *, .k *::before, .k *::after, #dlg::backdrop, #vdlg::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body class="k">
@@ -289,6 +296,18 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
     </div>
     <label class="k-veld" id="notveld" hidden><input id="notitie" placeholder=" " enterkeyhint="done"><span>Notitie</span></label>
     <div class="acts"><button type="button" class="k-knop stil" id="wis" hidden>Verwijderen</button><button type="submit" class="k-knop hoofd" id="bewaar">Bewaren</button></div>
+  </form>
+</dialog>
+
+<dialog id="vdlg" aria-labelledby="vtitel">
+  <form class="sheet" id="vfrm" method="dialog" autocomplete="off">
+    <div class="sheet-h"><h2 id="vtitel"></h2><button type="button" class="k-knop stil rond" id="vsluit" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <label class="k-veld" data-bij="vast"><input id="vnaam" placeholder=" " enterkeyhint="done" maxlength="100"><span>Naam</span></label>
+    <div class="vrij" data-bij="vast"><label class="k-veld"><input id="vbedrag" inputmode="decimal" placeholder=" "><span>Bedrag</span></label><button type="button" class="k-knop" id="velk">Elke maand</button><button type="button" class="k-knop" id="vaf"></button></div>
+    <div id="vmaand" data-bij="vast"></div>
+    <label class="amt" data-bij="begin"><span aria-hidden="true">€</span><input id="vbegin" inputmode="decimal" placeholder="0" aria-label="Beginbedrag"></label>
+    <div id="vsaldo"><span></span><b></b></div>
+    <div class="acts"><button type="button" class="k-knop stil" id="vwis">Verwijderen</button><button type="submit" class="k-knop hoofd" id="vbewaar">Bewaren</button></div>
   </form>
 </dialog>
 
@@ -536,7 +555,7 @@ const KRUIS = 'M6 6l12 12M18 6L6 18', LINKS = 'M15 5l-7 7 7 7', RECHTS = 'M9 5l7
 const rustig = matchMedia('(prefers-reduced-motion: reduce)'), UIT = 'cubic-bezier(.2,.8,.2,1)', VEER = 'cubic-bezier(.3,1.32,.5,1)';
 const speel = (e, kf, duur = 280, meer = {}) => (rustig.matches || !e.animate ? Promise.resolve() : e.animate(kf, { duration: duur, easing: UIT, ...meer }).finished.catch(() => {}));
 const tik = () => { try { navigator.vibrate && navigator.vibrate(6); } catch {} };
-const laag = () => ($('#dlg').open ? $('#dlg') : document.body);   // een open <dialog> ligt boven alles: wat zweeft moet erin
+const laag = () => document.querySelector('dialog[open]') || document.body;   // een open <dialog> ligt boven alles: wat zweeft moet erin
 function rol(e, nieuw, op = 1) {   // getal dat van onder binnenrolt, of van boven als het lager is
   nieuw = String(nieuw); if (e.dataset.nu === nieuw) return; const eerst = e.dataset.nu == null, oud = e.querySelector('.k-rol>span:last-child'); e.dataset.nu = nieuw;
   let r = e.querySelector('.k-rol'); if (!r) { r = el('span', 'k-rol'); e.replaceChildren(r); }
@@ -1210,7 +1229,9 @@ function tekenJaar() {
   tekenMaanden();
   const o = $('#jopen'); o.hidden = m == null; if (m != null) { o.textContent = 'Open ' + MAAND_L[m]; o.onclick = () => naarMaand(m); }
   d.blokken.forEach(b => {
-    const s = soortBlok(b.naam), vol = b.rijen.filter(r => r.totaal || r.m.some(Boolean)), leeg = b.rijen.filter(r => !vol.includes(r)); if (!vol.length) return;
+    // vaste kosten en je spaarrekening pas je hier aan (r.rij: enkel als je Google-script dat al kan), dus die staan er ook als ze nog leeg zijn
+    const s = soortBlok(b.naam), wijzig = s === 'vast' ? openVast : s === 'rek' ? openBegin : null, kan = r => !!(wijzig && r.rij && (s === 'vast' || isSpaarR(r)));
+    const vol = b.rijen.filter(r => r.totaal || r.m.some(Boolean) || kan(r)), leeg = b.rijen.filter(r => !vol.includes(r)); if (!vol.length && !(s === 'vast' && b.rij)) return;
     const open = J.open[b.naam] ?? breed.matches, k = el('section', 'kaart blok'), kop = el('button', 'blokkop'), bin = el('div', 'blokin'), tot = m == null ? somR(vol.map(r => r.totaal)) : somR(vol.map(r => r.m[m]));
     kop.type = 'button'; kop.setAttribute('aria-expanded', open); kop.innerHTML = svg(['M6 9.500l6 6 6-6']); kop.prepend(el('b', null, b.naam), el('span', null, teken2(tot, s) + '€ ' + heel(tot))); kop.onclick = () => { tik(); J.open[b.naam] = !open; tekenJaar(); };
     k.append(kop); B.append(k); if (!open) return; k.append(bin);
@@ -1218,13 +1239,16 @@ function tekenJaar() {
     // één lijn van januari tot december: hoe voller de kleur, hoe meer die maand
     const lijnkleur = r => { const v = s === 'uit' && catVan(r.naam), c = `var(--k${v ? v[0] : BLOK[s][0]})`; return `linear-gradient(90deg, ${r.m.map((n, i) => `color-mix(in srgb, ${c} ${(n ? 18 + 72 * Math.sqrt(Math.abs(n) / top) : 0).toFixed(0)}%, var(--put)) ${((i + .5) / 12 * 100).toFixed(1)}%`).join(', ')})`; };
     const beeld = r => { const v = s === 'uit' && catVan(r.naam), e = el('i', 'ico'); e.innerHTML = svg([v ? v[1] : BLOK[s][1]]); e.style.color = `var(--k${v ? v[0] : BLOK[s][0]})`; return e; };
-    (breed.matches ? tabel : lijst)(); if (leeg.length) bin.append(el('div', 'k-klein leeg', 'Nog leeg: ' + leeg.map(r => zonder(r.naam).trim()).join(', ')));
+    (breed.matches ? tabel : lijst)();
+    if (s === 'vast' && b.rij) { const v = el('button', 'k-knop stil voeg', '+ Vaste kost'); v.type = 'button'; v.onclick = () => openVast(null); bin.append(v); }
+    if (s === 'rek') vol.filter(kan).forEach(r => { const v = el('button', 'k-knop stil voeg', begin(r) ? `Beginbedrag ${J.d.jaar || J.jaar}: ${eur(begin(r))}` : 'Beginbedrag ingeven'); v.type = 'button'; v.onclick = () => openBegin(r); bin.append(v); });
+    if (leeg.length) bin.append(el('div', 'k-klein leeg', 'Nog leeg: ' + leeg.map(r => zonder(r.naam).trim()).join(', ')));
     function tabel() {   // pc: dezelfde tabel als in je sheet
       const t = el('table', 'jtabel'), h = el('tr'), body = el('tbody'), kopt = el('thead'), vak = el('div', 'tabelvak'); h.append(el('th'));
       MAAND.forEach((x, i) => { const c = el('th', m === i ? 'kies' : ''), q = el('button', null, x); c.scope = 'col'; q.type = 'button'; q.title = 'Open ' + MAAND_L[i]; q.onclick = () => naarMaand(i); c.append(q); h.append(c); }); const tt = el('th', null, 'totaal'); tt.scope = 'col'; h.append(tt); kopt.append(h);
       vol.forEach(r => {
-        const rij = el('tr'), c = el('th'), w = el('span'); c.scope = 'row'; w.append(beeld(r), el('span', null, zonder(r.naam))); w.title = zonder(r.naam); c.append(w); rij.append(c);
-        r.m.forEach((n, i) => { const x = el('td', m === i ? 'kies' : ''); if (n) { const q = el(klikt ? 'button' : 'span', null, teken2(n, s) + heel(n)); q.title = `${zonder(r.naam)}, ${MAAND_L[i]}: ${teken2(n, s)}€ ${Math.abs(n).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; if (klikt) { q.type = 'button'; q.onclick = () => naarMaand(i, r.naam); } x.append(q); } rij.append(x); });
+        const rij = el('tr'), c = el('th'), w = el(kan(r) ? 'button' : 'span'); c.scope = 'row'; if (kan(r)) { w.type = 'button'; w.onclick = () => wijzig(r); } w.append(beeld(r), el('span', null, zonder(r.naam))); w.title = zonder(r.naam) + (kan(r) ? ' aanpassen' : ''); c.append(w); rij.append(c);
+        r.m.forEach((n, i) => { const x = el('td', m === i ? 'kies' : ''); if (n) { const q = el(klikt || (s === 'vast' && kan(r)) ? 'button' : 'span', null, teken2(n, s) + heel(n)); q.title = `${zonder(r.naam)}, ${MAAND_L[i]}: ${teken2(n, s)}€ ${Math.abs(n).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; if (klikt) { q.type = 'button'; q.onclick = () => naarMaand(i, r.naam); } else if (q.tagName === 'BUTTON') { q.type = 'button'; q.onclick = () => openVast(r, i); } x.append(q); } rij.append(x); });
         rij.append(el('td', 't', teken2(r.totaal, s) + '€ ' + heel(r.totaal))); body.append(rij);
       });
       t.append(kopt, body); vak.append(t); bin.append(vak);
@@ -1234,12 +1258,67 @@ function tekenJaar() {
       vol.forEach(r => {
         const id = b.naam + '|' + r.naam, uitk = J.post === id, q = el('button', 'post'), z = el('span', 'vakjes'), n = m == null ? r.totaal : r.m[m] || 0; q.type = 'button'; q.setAttribute('aria-expanded', uitk);
         z.style.background = lijnkleur(r); r.m.forEach((x, i) => z.append(el('i', m === i ? 'kies' : m == null ? '' : 'weg')));
-        q.append(beeld(r), el('span', 'n', zonder(r.naam)), el('b', null, n ? teken2(n, s) + '€ ' + heel(n) : '–'), z); q.onclick = () => { tik(); J.post = uitk ? '' : id; tekenJaar(); }; bin.append(q);
+        q.append(beeld(r), el('span', 'n', zonder(r.naam)), el('b', null, n ? teken2(n, s) + '€ ' + heel(n) : '–'), z); q.onclick = () => { tik(); if (s === 'vast' && kan(r)) { openVast(r); return; } J.post = uitk ? '' : id; tekenJaar(); }; bin.append(q);
         if (uitk) { const P = el('div', 'permaand'); r.m.forEach((x, i) => { if (!x) return; const e = el(klikt ? 'button' : 'div'); if (klikt) { e.type = 'button'; e.onclick = () => naarMaand(i, r.naam); } e.append(el('span', null, MAAND[i]), el('span', null, teken2(x, s) + '€ ' + Math.abs(x).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); P.append(e); }); bin.append(P); }
       });
     }
   });
 }
+// het blad om een vaste kost of het beginbedrag van je spaarrekening aan te passen: rechtstreeks in het tabblad overzicht
+const isSpaarR = r => /spaar/i.test(r.naam), begin = r => Math.round((r.totaal - somR(r.m)) * 100) / 100;   // in je sheet: totaal = alle maanden + beginbedrag
+const V = { soort: '', r: null, jaar: 0, stand: '', bezig: false }, veld2 = n => (n ? Math.abs(n).toFixed(2).replace('.', ',') : '');
+const vVelden = [], vStand = () => JSON.stringify([$('#vnaam').value, $('#vbegin').value, ...vVelden.map(x => x.value)]);
+MAAND.forEach((m, i) => { const l = el('label', 'k-veld'), x = el('input'); x.inputMode = 'decimal'; x.placeholder = ' '; x.dataset.naam = MAAND_L[i]; x.oninput = vTotaal; vVelden.push(x); l.append(x, el('span', null, m)); $('#vmaand').append(l); });
+function openV(soort, r, titel) {
+  tik(); Object.assign(V, { soort, r, jaar: J.jaar, bezig: false }); $('#vtitel').textContent = titel;
+  $('#vfrm').querySelectorAll('[data-bij]').forEach(e => { e.hidden = e.dataset.bij !== soort; }); $('#vwis').hidden = !(soort === 'vast' && r);
+}
+function toonV(focus) { vTotaal(); V.stand = vStand(); $('#vdlg').showModal(); $('#vfrm').scrollTop = 0; if (focus && !matchMedia('(pointer: coarse)').matches) setTimeout(() => focus.focus(), 60); }
+function openVast(r, maand) {
+  openV('vast', r, r ? 'Vaste kost aanpassen' : 'Nieuwe vaste kost'); $('#vnaam').value = r ? zonder(r.naam) : ''; $('#vbedrag').value = '';
+  // een teruggave (plus in je sheet) houdt hier een min, zodat ze niet als kost terugkomt
+  vVelden.forEach((x, i) => { const n = r && r.m[i]; x.value = n ? (n > 0 ? '-' : '') + veld2(n) : ''; });
+  const nuM = V.jaar === nu.getFullYear() ? nu.getMonth() : 0; $('#vaf').hidden = !nuM; $('#vaf').textContent = 'Vanaf ' + MAAND[nuM]; $('#vaf').onclick = () => vulMaanden(nuM);
+  toonV(maand == null ? (r ? null : $('#vnaam')) : vVelden[maand]);
+}
+function openBegin(r) { openV('begin', r, `${zonder(r.naam).trim().replace(/^./, c => c.toUpperCase())}, begin ${J.jaar}`); $('#vbegin').value = begin(r) ? (begin(r) < 0 ? '-' : '') + veld2(begin(r)) : ''; toonV($('#vbegin')); }
+function vulMaanden(van) {
+  const v = parseBedrag($('#vbedrag').value); if (!isFinite(v)) { toast('Geef eerst een bedrag in'); $('#vbedrag').focus(); return; }
+  tik(); vVelden.forEach((x, i) => { if (i >= van) x.value = v ? (v < 0 ? '-' : '') + veld2(v) : ''; }); vTotaal();
+}
+$('#velk').onclick = () => vulMaanden(0);
+const vLees = x => (x.value.trim() ? parseBedrag(x.value) : 0);
+function vTotaal() {
+  const [a, b] = $('#vsaldo').children, n = V.soort === 'begin' ? vLees($('#vbegin')) + somR(V.r.m) : somR(vVelden.map(vLees));
+  a.textContent = V.soort === 'begin' ? 'Dan staat er nu op' : `Totaal ${V.jaar}`; b.textContent = isFinite(n) ? eur(n) : '–';
+}
+$('#vbegin').oninput = vTotaal;
+const dichtV = () => { if ($('#vdlg').open) $('#vdlg').close(); };
+function vWeg() {   // wegklikken: niets veranderen, maar wat je typte kan je terughalen
+  const anders = vStand() !== V.stand; dichtV(); if (anders) toast('Niet bewaard', 6000, 'Verder ingeven', () => { if (!document.querySelector('dialog[open]')) $('#vdlg').showModal(); });
+}
+$('#vsluit').onclick = vWeg; $('#vdlg').addEventListener('click', e => { if (e.target === $('#vdlg')) vWeg(); }); $('#vdlg').addEventListener('cancel', e => { e.preventDefault(); vWeg(); });
+async function vStuur(wat, body, melding, terug) {   // de sheet antwoordt met het vernieuwde overzicht
+  if (V.bezig) return; V.bezig = true; $('#vbewaar').textContent = 'Bewaren…';
+  try {
+    if (!navigator.onLine) throw new Error('Je bent offline. Probeer het opnieuw met internet.');
+    const d = await api(wat, { jaar: body.jaar }, body); ls.set('fin-overzicht-' + body.jaar, JSON.stringify(d)); if (body.jaar === J.jaar) { J.d = d; tekenJaar(); }
+    dichtV(); if (terug) toast(melding, 6000, 'Ongedaan maken', terug); else toast(melding);
+  } catch (e) {
+    if (e.message === 'veranderd') { dichtV(); toast('Die regel is intussen in je sheet veranderd. Vernieuwd.', 3500); laadJaar(); }
+    else toast(/fetch|network/i.test(e.message) ? 'Geen verbinding. Je invoer staat er nog.' : e.message, 4000);
+  } finally { V.bezig = false; $('#vbewaar').textContent = 'Bewaren'; }
+}
+const vWas = r => ({ naam: r.naam, m: r.m, totaal: r.totaal });
+$('#vfrm').onsubmit = e => {
+  e.preventDefault(); const r = V.r, jaar = V.jaar;
+  if (V.soort === 'begin') { const n = vLees($('#vbegin')); if (!isFinite(n)) { toast('Dat bedrag kan ik niet lezen'); return; } vStuur('beginbedrag', { jaar, rij: r.rij, was: vWas(r), bedrag: n }, 'Beginbedrag bewaard'); return; }
+  const kort = $('#vnaam').value.trim(), m = vVelden.map(x => { const n = vLees(x); return n ? -n : isFinite(n) ? null : NaN; });
+  if (!kort) { toast('Geef een naam in'); $('#vnaam').focus(); return; }
+  if (m.some(Number.isNaN)) { toast('Een van de bedragen kan ik niet lezen'); return; }
+  vStuur('vast', { jaar, rij: r ? r.rij : 0, was: r && vWas(r), naam: r && kort === zonder(r.naam).trim() ? r.naam : kort, m }, 'Bewaard in je sheet');
+};
+$('#vwis').onclick = () => { const r = V.r, jaar = V.jaar; vStuur('vastwis', { jaar, rij: r.rij, was: vWas(r) }, `${zonder(r.naam)} verwijderd`, () => { vStuur('vast', { jaar, rij: 0, naam: r.naam, m: r.m }, 'Teruggezet'); }); };
 breed.addEventListener('change', () => { if (!$('#jaar').hidden) tekenJaar(); });
 function toonZicht(z) { if (POP) POP.dicht(); $('#app').hidden = z === 'jaar'; $('#jaar').hidden = z !== 'jaar'; }
 const zichtSeg = segment($('#zicht'), b => { const z = b.dataset.z; toonZicht(z); scrollTo(0, 0); if (z === 'jaar') { J.jaar = S.jaar; J.maand = null; laadJaar(); } });
@@ -1288,7 +1367,7 @@ function netwerk() { $('#totlab').textContent = 'Uitgegeven' + (navigator.onLine
 addEventListener('online', () => { netwerk(); verstuurWachtrij(); });
 addEventListener('offline', netwerk);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { verstuurWachtrij(); if (S.tab) laadTab(); if (!$('#jaar').hidden) laadJaar(); } });
-document.addEventListener('keydown', e => { if (e.key === 'n' && $('#jaar').hidden && !$('#dlg').open && !POP && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
+document.addEventListener('keydown', e => { if (e.key === 'n' && $('#jaar').hidden && !document.querySelector('dialog[open]') && !POP && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
 
 (async function start() {
   netwerk();
