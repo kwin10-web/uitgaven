@@ -60,6 +60,7 @@ window.Zon = (() => {
   --r-vak: 18px; --r-venster: 26px; --r-pil: 23px;
   --font-titel: Montserrat, system-ui, sans-serif; --font-tekst: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --snel: .14s; --rustig: .28s; --uit: cubic-bezier(.2,.8,.2,1); --veer: cubic-bezier(.3,1.32,.5,1);
+  --k0: #2a6fb0; --k1: #c4472b; --k2: #3f8f5a; --k3: #d2951c; --k4: #7d54a8; --k5: #0f7c86; --k6: #d0668c; --k7: #8a9a2f; --k-rest: #b3a898;
   --cb-put: var(--put); --cb-paper: var(--paper); --cb-ink: var(--ink); --cb-soft: var(--mut); --cb-rood: var(--accent-vlak); --cb-licht: var(--licht); --cb-schaduw: var(--schaduw);
 }
 :root[data-nacht] {
@@ -67,6 +68,7 @@ window.Zon = (() => {
   --paper: color-mix(in srgb, var(--zon) var(--zon-n), #2a2c2f); --put: color-mix(in srgb, var(--zon) var(--zon-n), #232527);
   --ink: #f1f1f2; --mut: #b3b6bb; --accent: #ff9d45; --accent-vlak: #f08a35; --rood: #ff8f83; --rood-vlak: #b8382e; --op-rood: #fff;
   --lijn: rgba(255,255,255,.09); --waas: rgba(0,0,0,.5); --licht: rgba(255,255,255,.075); --schaduw: rgba(0,0,0,.5); --niets: rgba(0,0,0,0);
+  --k0: #4a93cc; --k1: #d9593c; --k2: #4aa267; --k3: #d3a02e; --k4: #9a74cc; --k5: #2a98a0; --k6: #dc7ba0; --k7: #93a33c; --k-rest: #6d7177;
   --in1: inset 1px 1px 3px rgba(0,0,0,.6); --zweef: 6px 12px 34px -6px rgba(0,0,0,.7), inset 1px 1px 0 rgba(255,255,255,.1);
 }
 
@@ -132,18 +134,21 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .kaart { padding: 18px 18px 16px; margin-bottom: 18px; } .kaart .k-cijfer { margin: 4px 0 6px -2px; }
 .taart { display: grid; grid-template-columns: 142px minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 18px; }
 #donut { position: relative; width: 142px; height: 142px; border-radius: 50%; background: var(--put); box-shadow: var(--in); }
-.k #donut svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); filter: drop-shadow(-1px 1.5px 1.5px var(--schaduw)); } .k #donut circle { fill: none; stroke-width: 11; stroke-linecap: butt; cursor: pointer; transition: stroke .2s; }
+.k #donut svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); filter: drop-shadow(-1px 1.5px 1.5px var(--schaduw)); } .k #donut circle { fill: none; stroke-width: 11; stroke-linecap: butt; cursor: pointer; transition: opacity .2s; }
 .kern { position: absolute; inset: 25px; border-radius: 50%; background: var(--paper); box-shadow: var(--op1); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
 .kern b { font: 300 24px/1.1 var(--font-titel); letter-spacing: -.03em; } .kern span { max-width: 80px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
-.k .wijs { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; gap: 9px; align-items: center; width: 100%; min-height: 30px; font-size: 15px; text-align: left; font-variant-numeric: tabular-nums; } .wijs i { width: 11px; height: 11px; border-radius: 4px; box-shadow: var(--op1); } .wijs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wijs b { font-weight: 600; } .wijs[aria-pressed=true] span { color: var(--accent); font-weight: 600; }
-.k .cat { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; width: 100%; min-height: 44px; text-align: left; border-top: 1px solid var(--lijn); font-variant-numeric: tabular-nums; } .cat > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cat .k-klein { text-align: right; } .cat[aria-pressed=true] > span:first-child { color: var(--accent); font-weight: 600; }
+.k .wijs { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 30px; font-size: 15px; text-align: left; font-variant-numeric: tabular-nums; } .wijs svg { width: 18px; height: 18px; } .stip { justify-self: center; width: 11px; height: 11px; border-radius: 4px; background: var(--k-rest); } .wijs > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wijs b { font-weight: 600; } .wijs[aria-pressed=true] > span { color: var(--accent); font-weight: 600; }
+.k .cat { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; width: 100%; min-height: 44px; text-align: left; border-top: 1px solid var(--lijn); font-variant-numeric: tabular-nums; } .cat > .ico + span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cat .k-klein { text-align: right; } .cat[aria-pressed=true] > .ico + span { color: var(--accent); font-weight: 600; }
 #cats-over:not(:empty) { margin-top: 14px; } .apart { padding: 16px 0 6px; } .k #allecats { margin: 4px 0 -8px -18px; background: none; box-shadow: none; }
 .saldo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; } .saldo b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
-.goot { height: 18px; padding: 4px; border-radius: 9px; background: var(--put); box-shadow: var(--in); } .goot i { display: block; min-width: 10px; height: 10px; border-radius: 5px; background: var(--mut); box-shadow: var(--op1); transition: width .5s var(--uit); } .goot .pend { background: var(--accent-vlak); }
+.goot { height: 18px; padding: 4px; border-radius: 9px; background: var(--put); box-shadow: var(--in); } .goot i { display: block; min-width: 10px; height: 10px; border-radius: 5px; background: var(--mut); box-shadow: var(--op1); transition: width .5s var(--uit); } .goot .m-pending { background: #edb92a; } .goot .m-kaart { background: #5b8fe0; } .goot .m-cash { background: #7fb56a; } .goot .m-edenred { background: #dc5f5f; } .goot .m-eco { background: #f07a1f; }
 @media (max-width: 400px) { .taart { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; } #donut { width: 120px; height: 120px; } .kern { inset: 21px; } .kern b { font-size: 21px; } }
+@media (max-width: 374px) { .taart { grid-template-columns: 104px minmax(0, 1fr); gap: 12px; } #donut { width: 104px; height: 104px; } .kern { inset: 18px; } .kern b { font-size: 18px; } }
 .sect { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 18px 8px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; } .sect span:first-child { font-weight: 600; } .sect.nu span:first-child { color: var(--accent); }
 .rows { margin-bottom: 24px; padding: 2px 18px; }
-.k .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; width: 100%; min-height: 56px; align-content: center; text-align: left; border-top: 1px solid var(--lijn); }
+.row > .ico { grid-row: 1/3; align-self: center; width: 40px; height: 40px; border-radius: 13px; background: var(--put); box-shadow: var(--in); display: grid; place-items: center; }
+.k .row .ico svg { width: 22px; height: 22px; }
+.k .row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 14px; width: 100%; min-height: 64px; align-content: center; text-align: left; border-top: 1px solid var(--lijn); }
 .k .row:first-child { border-top: 0; }
 .row > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row .a { font-weight: 600; font-variant-numeric: tabular-nums; } .row .k-klein:last-child, .row .a { text-align: right; }
 .row.wacht { opacity: .6; } .row.nieuw .w { animation: nieuw 2.4s ease-out; } @keyframes nieuw { 0%, 50% { color: var(--accent); } }
@@ -174,8 +179,8 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .k #tips .k-optie { padding-right: 16px; gap: 10px; justify-content: space-between; } #tips .k-klein { overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 .catblok { display: flex; flex-direction: column; gap: 4px; } .flab { display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding-left: 4px; } .k .flab button { min-height: 44px; margin: -6px 0; padding: 0 4px; font-size: 13px; color: var(--mut); font-weight: 600; }
 .tags { display: flex; flex-wrap: wrap; gap: 12px; max-height: 114px; overflow: hidden; padding: 4px 8px 10px; margin: 0 -8px; } .tags.zoek { max-height: 226px; overflow-y: auto; align-content: flex-start; }
-.k .tags button { min-height: 44px; padding: 0 15px; border-radius: var(--r-pil); background: var(--paper); box-shadow: var(--op); font-size: 15px; font-weight: 500; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit), background-color var(--rustig), color .2s; }
-.k .tags button:active { transform: scale(.97); } .k .tags button:is(:active, [aria-pressed=true]) { background: var(--put); box-shadow: var(--in); } .k .tags [aria-pressed=true] { color: var(--accent); font-weight: 600; }
+.k .tags button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px 0 12px; border-radius: var(--r-pil); background: var(--paper); box-shadow: var(--op); font-size: 15px; font-weight: 500; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit), background-color var(--rustig), color .2s; }
+.tags svg { width: 18px; height: 18px; } .k .tags button:active { transform: scale(.97); } .k .tags button:is(:active, [aria-pressed=true]) { background: var(--put); box-shadow: var(--in); } .k .tags [aria-pressed=true] { color: var(--accent); font-weight: 600; }
 .onder { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; } .k .onder .stil { padding: 0 8px; }
 .acts { display: flex; gap: 12px; } .acts .hoofd { flex: 1; min-height: 50px; border-radius: 25px; } .k .acts #wis { color: var(--rood); }
 
@@ -682,11 +687,41 @@ let NIEUW = '';   // uid van wat je net ingaf: licht even op
 
 // grote aankopen (categorieën zonder icoontje, zoals "tuinaanleg Heffen") tellen niet mee in het totaal, net als in je sheet
 const isGroot = c => !!c && !/^\p{Extended_Pictographic}/u.test(c);
-// de bovenste categorieën van je jaaroverzicht, van auto tot overschrijving: enkel die tellen in de donut
-const BOVEN = new Set(['auto', 'brandstof', 'tanken', 'parkeren', 'transport', 'wonen', 'boodschappen', 'eten & drinken', 'entertainment', 'kleding', 'winkelen', 'cadeaus', 'gezondheid', 'verzorging', 'sport', 'huisdieren', 'telecom & internet', 'werk', 'opleiding', 'belastingen', 'bank & administratie', 'boetes', 'accommodatie', 'verzekeringen', 'overschrijving']);
-const inDonut = c => BOVEN.has(zonder(c).trim().toLowerCase());
-const TOON = [92, 72, 54, 38, 25, 14];   // van donker (het meest) naar licht: de vijf grootste en "andere"
-const tint = i => `color-mix(in srgb, var(--ink) ${TOON[i]}%, var(--paper))`;
+// de bovenste categorieën van je jaaroverzicht, van auto tot overschrijving: elk een eigen kleur (--k0 tot --k7) en lijnicoon.
+// Enkel deze tellen in de donut.
+const CAT = {
+  'auto': [1, 'M5 16H3v-3.500l3-1L8.500 7H14l4 4.500 3 1V16h-2M15 16H9M6.500 11.500H18M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+  'brandstof': [1, 'M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M5 10h9M14 13h2a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3'],
+  'parkeren': [0, 'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM10 16.500v-9h2.750a2.750 2.750 0 0 1 0 5.500H10'],
+  'transport': [5, 'M8 4h8a2.500 2.500 0 0 1 2.500 2.500V14a2.500 2.500 0 0 1-2.500 2.500H8A2.500 2.500 0 0 1 5.500 14V6.500A2.500 2.500 0 0 1 8 4zM5.500 11h13M8.500 16.500l-2 3.500M15.500 16.500l2 3.500'],
+  'wonen': [0, 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM10 20v-5.500h4V20'],
+  'boodschappen': [2, 'M3 4h2.500l2.300 11h9.700l2-8H6.200M9.500 19.500h.01M16.500 19.500h.01'],
+  'eten & drinken': [3, 'M7 4v16M4.500 4v4a2.500 2.500 0 0 0 5 0V4M17 20v-6h-2.500V8c0-2.500 1-4 2.500-4z'],
+  'entertainment': [4, 'M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM10 9v6l5-3z'],
+  'kleding': [6, 'M9 4L4 6.500 5.500 11l2.500-.500V20h8v-9.500l2.500.500L20 6.500 15 4a3 3 0 0 1-6 0z'],
+  'winkelen': [5, 'M6 8h12l1 12H5zM9 11V7a3 3 0 0 1 6 0v4'],
+  'cadeaus': [6, 'M4 9h16v3.500H4zM5.500 12.500V20h13v-7.500M12 9v11M12 9C9 9 7 8 7 6.300 7 4 11 4 12 9c1-5 5-5 5-2.700C17 8 15 9 12 9z'],
+  'gezondheid': [1, 'M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z'],
+  'verzorging': [5, 'M9 10h6a2 2 0 0 1 2 2v7a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-7a2 2 0 0 1 2-2zM10 10V6.500h4V10M12 6.500V4h3.500'],
+  'sport': [7, 'M8 12h8M8 7.500v9M16 7.500v9M5 9.500v5M19 9.500v5'],
+  'huisdieren': [3, 'M12 12c-2.500 0-4.500 2.500-4.500 4.700 0 3 3 2 4.500 2s4.500 1 4.500-2C16.500 14.500 14.500 12 12 12zM6 11h.01M9.500 7h.01M14.500 7h.01M18 11h.01'],
+  'telecom & internet': [0, 'M8.500 3.500h7A1.500 1.500 0 0 1 17 5v14a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 19V5a1.500 1.500 0 0 1 1.500-1.500zM12 17h.01'],
+  'werk': [7, 'M5 8h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16'],
+  'opleiding': [4, 'M12 7c-2-1.500-5-1.800-8-1.500V18c3-.300 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5.500C17 5.200 14 5.500 12 7zM12 7v12.500'],
+  'belastingen': [7, 'M6 4h12v16l-3-1.800-3 1.800-3-1.800L6 20zM9.500 9h5M9.500 13h5'],
+  'bank & administratie': [0, 'M4 9.500L12 4l8 5.500zM6.500 10v6.500M12 10v6.500M17.500 10v6.500M4 20h16'],
+  'boetes': [1, 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM6.500 6.500l11 11'],
+  'accommodatie': [2, 'M4 19V6M4 15h16v4M20 15v-2.500a2.500 2.500 0 0 0-2.500-2.500H11v5M7.500 11.500h.01'],
+  'verzekeringen': [5, 'M12 4l7 2.500V12c0 4-3 6.700-7 8-4-1.300-7-4-7-8V6.500z'],
+  'overschrijving': [3, 'M4 9h14l-4-4M20 15H6l4 4'],
+};
+CAT.tanken = CAT.brandstof;   // zo heet ze in je sheet van 2027
+const ANDER = { in: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M5 20h14', groot: 'M12 4l7.500 4v8L12 20l-7.500-4V8zM4.500 8l7.500 4 7.500-4M12 12v8', rest: 'M4 4h7.500l8.500 8.500-7.500 7.500L4 11.500zM8 8h.01' };
+const catVan = c => CAT[zonder(c).trim().toLowerCase()], inDonut = c => !!catVan(c);
+let KLEUR = {};   // per getoonde maand: twee van de grootste categorieën krijgen nooit dezelfde kleur
+function verdeel(top) { KLEUR = {}; const bezet = new Set(); top.forEach(k => { let n = catVan(k)[0]; while (bezet.has(n) && bezet.size < 8) n = (n + 3) % 8; bezet.add(n); KLEUR[k] = n; }); }
+const kleur = c => { const v = catVan(c); return v ? `var(--k${KLEUR[c] ?? v[0]})` : 'var(--mut)'; };
+function icoon(c, inkomst) { const v = catVan(c), e = el('i', 'ico'); e.innerHTML = svg([v ? v[1] : inkomst ? ANDER.in : isGroot(c) ? ANDER.groot : ANDER.rest]); e.style.color = kleur(c); return e; }
 const NS = 'http://www.w3.org/2000/svg';
 const pct = d => (d * 100).toFixed(d < .1 ? 1 : 0).replace('.', ',') + '%';
 let totVorig = 0;
@@ -696,7 +731,7 @@ function tekenOverzicht(echt) {
   const saldo = (S.tab && S.tab.saldo) || [], toon = ['pending', ...METH.filter(k => k !== 'tankkaart')].map(k => saldo.find(s => String(s.naam).toLowerCase() === k)).filter(s => s && typeof s.bedrag === 'number');
   const max = Math.max(1, ...toon.map(s => Math.abs(s.bedrag)));
   toon.forEach(s => {
-    const baan = el('span', 'goot'), i = el('i', String(s.naam).toLowerCase() === 'pending' ? 'pend' : ''); i.style.width = Math.abs(s.bedrag) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
+    const baan = el('span', 'goot'), i = el('i', 'm-' + String(s.naam).toLowerCase()); i.style.width = Math.abs(s.bedrag) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
     K.append(el('span', 'k-klein', s.naam), baan, el('b', null, eur(s.bedrag)));
   });
   K.hidden = !toon.length;
@@ -712,31 +747,31 @@ function tekenOverzicht(echt) {
 
   const kiesCat = k => { S.catSel = S.catSel === k ? '' : k; teken(); if (S.catSel && innerWidth < 860) $('#lijst').scrollIntoView({ behavior: rustig.matches ? 'auto' : 'smooth' }); };
   // donut: de vijf grootste en de rest samen
-  const kop = ks.slice(0, ks.length > 6 ? 5 : 6), rest = ks.slice(kop.length), delen = kop.map(k => ({ k, naam: zonder(k), n: alle[k] })); if (rest.length) delen.push({ k: '', naam: 'andere', n: rest.reduce((s, k) => s + alle[k], 0) });
+  const kop = ks.slice(0, ks.length > 6 ? 5 : 6), rest = ks.slice(kop.length); verdeel(kop); const delen = kop.map(k => ({ k, naam: zonder(k), n: alle[k] })); if (rest.length) delen.push({ k: '', naam: 'andere', n: rest.reduce((s, k) => s + alle[k], 0) });
   const D = $('#donut'), W = $('#wijzer'), A = $('#cats-over'); D.replaceChildren(); W.replaceChildren(); A.replaceChildren(); $('#waar').hidden = !ks.length && !apart.length; D.hidden = !ks.length;
   const nuDeel = x => (S.catSel ? (x.k ? x.k === S.catSel : rest.includes(S.catSel)) : false);
   const R = 41, O = 2 * Math.PI * R, ring = document.createElementNS(NS, 'svg'); ring.setAttribute('viewBox', '0 0 100 100'); ring.setAttribute('aria-hidden', 'true'); let at = 0;
-  delen.forEach((x, i) => {
+  delen.forEach(x => {
     const len = x.n / totD * O, gat = delen.length > 1 ? Math.min(1.6, len / 3) : 0, c = document.createElementNS(NS, 'circle');
     for (const [a, w] of Object.entries({ cx: 50, cy: 50, r: R, 'stroke-dasharray': `${len - gat} ${O}`, 'stroke-dashoffset': -at })) c.setAttribute(a, w);
-    c.style.stroke = nuDeel(x) ? 'var(--accent-vlak)' : tint(i); const t = document.createElementNS(NS, 'title'); t.textContent = `${x.naam}: ${eur(x.n)}, ${pct(x.n / totD)}`; c.append(t);
+    c.style.stroke = x.k ? kleur(x.k) : 'var(--k-rest)'; if (delen.some(nuDeel) && !nuDeel(x)) c.style.opacity = .25; const t = document.createElementNS(NS, 'title'); t.textContent = `${x.naam}: ${eur(x.n)}, ${pct(x.n / totD)}`; c.append(t);
     c.onclick = () => (x.k ? kiesCat(x.k) : meer(true)); ring.append(c); at += len;
   });
   const kern = el('div', 'kern'), top = S.catSel && ks.includes(S.catSel) ? { naam: zonder(S.catSel), n: alle[S.catSel] } : delen[0];
   if (top) { kern.append(el('b', null, pct(top.n / totD)), el('span', 'k-klein', top.naam)); D.append(ring, kern); }
-  delen.forEach((x, i) => {
-    const b = el('button', 'wijs'), stip = el('i'); b.type = 'button'; stip.style.background = nuDeel(x) ? 'var(--accent-vlak)' : tint(i); b.setAttribute('aria-pressed', nuDeel(x));
+  delen.forEach(x => {
+    const b = el('button', 'wijs'), stip = x.k ? icoon(x.k) : el('i', 'stip'); b.type = 'button'; b.setAttribute('aria-pressed', nuDeel(x));
     b.append(stip, el('span', null, x.naam), el('b', null, Math.round(x.n / totD * 100) + '%')); b.onclick = () => (x.k ? kiesCat(x.k) : meer(true)); W.append(b);
   });
   // alle categorieën met hun bedrag, op vraag
   const meer = aan => { S.allCats = aan; teken(); };
-  const lijn = (k, deel) => { const b = el('button', 'cat'); b.type = 'button'; b.setAttribute('aria-pressed', S.catSel === k); b.append(el('span', null, zonder(k)), el('span', null, eur(alle[k])), el('span', 'k-klein', deel == null ? '' : pct(deel))); b.onclick = () => kiesCat(k); A.append(b); };
+  const lijn = (k, deel) => { const b = el('button', 'cat'); b.type = 'button'; b.setAttribute('aria-pressed', S.catSel === k); b.append(icoon(k), el('span', null, zonder(k)), el('span', null, eur(alle[k])), el('span', 'k-klein', deel == null ? '' : pct(deel))); b.onclick = () => kiesCat(k); A.append(b); };
   if (S.allCats) { ks.forEach(k => lijn(k, alle[k] / totD)); if (apart.length) { A.append(el('div', 'k-klein apart', 'Niet in de donut')); apart.forEach(k => lijn(k)); } }
   const m = $('#allecats'); m.textContent = S.allCats ? 'Minder tonen' : 'Alle bedragen'; m.setAttribute('aria-expanded', !!S.allCats); m.onclick = () => meer(!S.allCats);
 }
 function rijEl(r) {
   const b = el('button', 'row' + (r.wacht ? ' wacht' : '') + (r.uid && r.uid === NIEUW ? ' nieuw' : '')); b.type = 'button';
-  b.append(el('span', 'w', r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag || 0)),
+  b.append(icoon(r.cat, r.bedrag > 0), el('span', 'w', r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag || 0)),
     el('span', 'k-klein', [r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ') || '\u00a0'), el('span', 'k-klein', r.wacht ? 'wacht op internet' : r.status || ''));
   b.onclick = () => openForm(r); return b;
 }
@@ -808,7 +843,7 @@ function vulCats() {
   if (F.zoek && q) cats = cats.filter(c => normC(c).includes(q)).sort((a, b) => (normC(a).startsWith(q) ? 0 : 1) - (normC(b).startsWith(q) ? 0 : 1));
   else if (F.cat) cats = [F.cat, ...cats.filter(c => c !== F.cat)];   // je keuze staat altijd vooraan
   cats.slice(0, F.zoek ? 40 : 14).forEach(c => {
-    const b = el('button', '', zonder(c)); b.type = 'button'; b.setAttribute('aria-pressed', c === F.cat);
+    const b = el('button', '', zonder(c)); b.type = 'button'; b.setAttribute('aria-pressed', c === F.cat); b.prepend(icoon(c));
     b.onclick = () => { F.cat = F.cat === c ? '' : c; F.zelfCat = true; F.zoek = false; $('#catq').value = ''; vulCats(); };
     box.append(b);
   });
