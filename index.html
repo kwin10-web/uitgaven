@@ -894,11 +894,13 @@ function parseBedrag(s) {
   const v = parseFloat(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
 }
 // het cijferblok schuift over het blad: het blad komt net genoeg omhoog zodat je het bedrag blijft zien
-$('#bedrag').addEventListener('cb-open', () => {
+const bladOp = () => {
   const f = $('#frm'), a = $('#amt'), H = $('#cijferblok').shadowRoot.getElementById('pad').offsetHeight, y = scrollY;
   f.style.setProperty('--op-blok', Math.max(0, Math.min(H + a.offsetTop + a.offsetHeight + 14 - f.offsetHeight, innerHeight - f.offsetHeight)) + 'px');
   setTimeout(() => { f.scrollTop = 0; scrollTo(0, y); });
-});
+};
+$('#bedrag').addEventListener('cb-open', bladOp);
+addEventListener('resize', () => { if ($('#bedrag').classList.contains('cb-nu')) bladOp(); });   // gedraaid of volledig scherm
 $('#bedrag').addEventListener('cb-dicht', () => $('#frm').style.removeProperty('--op-blok'));
 // winkels en personen die je al gebruikte, onder het veld
 function vulTips() {
@@ -1056,6 +1058,7 @@ $('#cur').onclick = () => {
 $('#menu').onclick = () => actiemenu($('#menu'), [
   ['Vernieuwen', () => { laadInfo(); laadTab(); verstuurWachtrij(); }],
   ...(S.info ? [['Open in Google Sheets', () => window.open(S.info.url + (S.tab && S.tab.gid != null ? '#gid=' + S.tab.gid : ''), '_blank', 'noopener')]] : []),
+  ...(top === self && document.fullscreenEnabled && (document.fullscreenElement || !matchMedia('(display-mode: fullscreen)').matches) ? [[document.fullscreenElement ? 'Volledig scherm sluiten' : 'Volledig scherm', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); }]] : []),
   ['Open je journal', () => { location.href = '../journal/'; }],
 ]);
 $('#plus').onclick = () => openForm(null);
