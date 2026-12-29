@@ -226,6 +226,8 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 #vsaldo { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; } #vsaldo b { font-weight: 600; font-variant-numeric: tabular-nums; } .k #vwis { color: var(--rood); }
 .k .blokin .voeg { margin: 6px 0 0 -14px; padding: 0 14px; color: var(--accent); } .k .jtabel tbody th button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; text-align: left; font-size: 15px; }
 
+#gbalk { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(100% - 32px, 560px); margin: 14px auto; padding: 14px 14px 14px 20px; }
+
 /* slot */
 .gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
 .gate > * { width: min(320px, 100%); display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: stretch; } .gate svg { width: 28px; height: 28px; margin: 0 auto; color: var(--mut); } .gate p { color: var(--mut); } .gate .msg { color: var(--accent); min-height: 1.45em; font-size: 13px; } .gate a { color: var(--mut); font-size: 15px; font-weight: 500; min-height: 44px; display: grid; place-items: center; text-decoration: none; }
@@ -623,6 +625,46 @@ function toast(t, ms = 2600, knop, actie) {
 
 /* ---------------- je scriptlink (dezelfde als in je journal, ook achter hetzelfde slot) ---------------- */
 let LINK = '';
+// wie zich met Google aanmeldt, heeft geen script: google.js leest en bewaart dan in een sheet in de eigen Drive
+const metGoogle = () => ls.get('fin-google') === '1';
+let GJS = null;
+const laadGoogle = () => GJS || (GJS = new Promise((ja, nee) => { const s = document.createElement('script'); s.src = 'google.js'; s.onload = () => ja(window.FinGoogle); s.onerror = () => { GJS = null; s.remove(); nee(new Error('network')); }; document.head.append(s); }));
+function googleGate() {   // geeft 'google' of, voor wie de journal gebruikt, 'link'
+  return new Promise(done => {
+    const w = el('div', 'gate'), f = el('div'), slot = el('div'), seg = el('div', 'k-seg'), go = el('button', 'k-knop hoofd', 'Aanmelden met Google'), msg = el('p', 'msg'), j = el('a', null, 'Aanmelden via je journal'), l = el('a', null, 'Ik heb een scriptlink');
+    let mijn = true; slot.innerHTML = svg([SLOT]); go.type = 'button'; msg.setAttribute('role', 'status'); seg.setAttribute('aria-label', 'Dit toestel');
+    [['1', 'Mijn toestel'], ['', 'Gedeeld toestel']].forEach(([t, n]) => { const b = el('button', null, n); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', !!t); seg.append(b); });
+    f.append(slot, el('h2', 'k-titel', 'Uitgaven'), el('p', null, 'Je uitgaven komen in een sheet in je eigen Google Drive. De app kan niet aan je andere bestanden.'));
+    if (window.GAST) f.append(seg, el('p', 'k-klein', 'Op een gedeeld toestel blijft niets bewaard als je dit tabblad sluit.'));
+    j.href = '../journal/'; l.href = '#'; l.onclick = e => { e.preventDefault(); w.remove(); done('link'); };
+    f.append(go, msg, j, l); w.append(f); document.body.append(w); if (window.GAST) segment(seg, b => { mijn = !!b.dataset.t; });
+    const klaar = () => laadGoogle().then(G => G.laad()); klaar().catch(() => {});   // vooraf laden: het venster van Google moet meteen na de klik open
+    go.onclick = async () => {
+      msg.textContent = ''; go.disabled = true;
+      try {
+        const G = await laadGoogle(), t = await G.login();
+        if (window.GAST && mijn) { const L = window.__echteLS; L.setItem('journal-vertrouwd', '1'); Object.defineProperty(window, 'localStorage', { configurable: true, get: () => L }); window.GAST = false; }
+        G.bewaarToken(t); w.remove(); done('google');
+      } catch (e) { msg.textContent = e.message === 'network' ? 'Geen internet. Probeer het zo opnieuw.' : e.message; } finally { go.disabled = false; }
+    };
+  });
+}
+// de toegang van Google duurt een uur; daarna één tik. Wat je intussen ingeeft, wacht op dit toestel.
+function balk(tekst, knop = true) {
+  let b = $('#gbalk'); if (!b) { b = el('div', 'kaart'); b.id = 'gbalk'; b.setAttribute('role', 'status'); $('#zicht').after(b); }
+  b.replaceChildren(el('span', null, tekst)); if (!knop) return; laadGoogle().then(G => G.laad()).catch(() => {});
+  const k = el('button', 'k-knop', 'Aanmelden'); k.type = 'button'; b.append(k);
+  k.onclick = async () => { k.disabled = true; try { const G = await laadGoogle(); G.bewaarToken(await G.login()); b.remove(); laadInfo(); laadTab(); if (!$('#jaar').hidden) laadJaar(); verstuurWachtrij(); } catch (e) { toast(e.message === 'network' ? 'Geen internet' : e.message, 4000); } finally { k.disabled = false; } };
+}
+async function googleApi(wat, params, body) {
+  const G = await laadGoogle();
+  try { const d = await G.api(wat, params, body); const b = $('#gbalk'); if (b) b.remove(); return d; }
+  catch (e) { if (e.wacht) balk(e.message, !G.token()); throw e; }
+}
+function afmelden() {
+  const n = wachtrij().length, weg = () => { try { Object.keys(localStorage).filter(k => k.startsWith('fin-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+  venster($('#menu'), 'Afmelden?', (n ? `${n === 1 ? 'Eén wijziging is' : n + ' wijzigingen zijn'} nog niet verstuurd en gaan dan verloren. ` : '') + 'Je sheet blijft in je Google Drive staan.', [['Annuleren'], ['Afmelden', weg, 'wis']]);
+}
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
 async function pbkdf(pw, salt, it, bits) {
@@ -691,6 +733,7 @@ function pinGate(p, id) {
   });
 }
 async function link() {
+  if (metGoogle()) return 'google';
   if (LINK) return LINK;
   const c = lockCfg(), id = c ? c.hash.slice(0, 16) : '';
   const trusted = c && ls.get('journal-trust-dev') === id;
@@ -701,11 +744,12 @@ async function link() {
     if ((!open || !u) && pin && pin.id === id) u = (await pinGate(pin, id)) || u;
     if (!u) u = (await gate('pw')) || u;
   }
+  if (!u && !c && await googleGate() === 'google') return 'google';
   if (!u) u = await gate('link');
   return (LINK = u);
 }
 async function api(wat, params = {}, body = null) {
-  const u = await link();
+  const u = await link(); if (u === 'google') return googleApi(wat, params, body);
   const q = new URLSearchParams({ fin: wat, t: Date.now(), ...params });
   const r = await fetch(u + (u.includes('?') ? '&' : '?') + q, body ? { method: 'POST', body: JSON.stringify(body) } : {});
   const d = await r.json();
@@ -730,7 +774,7 @@ async function laadInfo(stil) {
   const c = ls.json(infoKey(), null);
   if (c) { S.info = c; }
   try { S.info = await api('info', { jaar: S.jaar }); ls.set(infoKey(), JSON.stringify(S.info)); vulAan(); }
-  catch (e) { if (!c && !stil) toast(navigator.onLine ? e.message : 'Offline: nog niets bewaard op dit toestel', 4000); if (!c) S.info = null; }
+  catch (e) { if (!c && !stil && !e.wacht) toast(navigator.onLine ? e.message : 'Offline: nog niets bewaard op dit toestel', 4000); if (!c) S.info = null; }
 }
 // de vorige maand alvast ophalen, zodat terugbladeren meteen gaat
 async function vooraf() {
@@ -754,7 +798,8 @@ function rijenMetWacht() {
   });
   return r.filter(x => !x.weg);
 }
-const METH = ['kaart', 'cash', 'edenred', 'eco', 'tankkaart'];   // betaalmethodes, in de volgorde van je sheet
+// betaalmethodes, in de volgorde van je sheet; met Google staan ze in de sheet zelf (tabblad jan, kolom J)
+const METH = ['kaart', 'cash', 'edenred', 'eco', 'tankkaart'], meth = () => (S.info && S.info.meth ? S.info.meth.map(m => m.toLowerCase()) : METH);
 const methNaam = k => ((S.info && S.info.status) || []).find(s => s.toLowerCase() === k) || (k === 'edenred' ? 'Edenred' : k);
 const isPend = r => String(r.status || '').toLowerCase() === 'pending';
 const dagLabel = d => { const dt = new Date(d + 'T12:00'); return `${DAG[dt.getDay()]} ${dt.getDate()} ${MAAND[dt.getMonth()]}`; };
@@ -804,7 +849,7 @@ let totVorig = 0;
 function tekenOverzicht(echt) {
   // hoe groot elk hoopje is: alle balkjes op dezelfde schaal (de tankkaart heeft geen saldo)
   const K = $('#kaarten'); K.replaceChildren();
-  const saldo = (S.tab && S.tab.saldo) || [], toon = ['pending', ...METH.filter(k => k !== 'tankkaart')].map(k => saldo.find(s => String(s.naam).toLowerCase() === k)).filter(s => s && typeof s.bedrag === 'number');
+  const saldo = (S.tab && S.tab.saldo) || [], toon = ['pending', ...meth().filter(k => k !== 'tankkaart')].map(k => saldo.find(s => String(s.naam).toLowerCase() === k)).filter(s => s && typeof s.bedrag === 'number');
   const max = Math.max(1, ...toon.map(s => Math.abs(s.bedrag)));
   toon.forEach(s => {
     const baan = el('span', 'goot'), i = el('i', 'm-' + String(s.naam).toLowerCase()); i.style.width = Math.abs(s.bedrag) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
@@ -851,7 +896,7 @@ function tekenOverzicht(echt) {
 function rijEl(r) {
   const b = el('button', 'row' + (r.wacht ? ' wacht' : '') + (r.uid && r.uid === NIEUW ? ' nieuw' : '')); b.type = 'button';
   b.append(icoon(r.cat, r.bedrag > 0), el('span', 'w', r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag || 0)),
-    el('span', 'k-klein', [r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ') || '\u00a0'), el('span', 'k-klein', r.wacht ? 'wacht op internet' : r.status || ''));
+    el('span', 'k-klein', [r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ') || '\u00a0'), el('span', 'k-klein', r.wacht ? (navigator.onLine && metGoogle() ? 'nog te versturen' : 'wacht op internet') : r.status || ''));
   b.onclick = () => openForm(r); return b;
 }
 function sectie(titel, som, lst, cls = '', leeg) {
@@ -919,7 +964,7 @@ function raad(txt) {   // "panos" → eten & drinken, met dezelfde betaalmethode
 }
 function vulCats() {
   const i = S.info || {}, tel = catTel(), q = normC($('#catq').value.trim());
-  let cats = [...new Set(i.cats || [])].sort((a, b) => (tel[b] || 0) - (tel[a] || 0) || a.localeCompare(b));
+  let cats = [...new Set(i.cats || [])].sort((a, b) => (tel[b] || 0) - (tel[a] || 0) || (metGoogle() ? 0 : a.localeCompare(b)));   // met Google: wat je nog niet gebruikte in de volgorde van je sheet
   const box = $('#cats'); box.innerHTML = ''; box.classList.toggle('zoek', F.zoek);
   $('#catveld').hidden = !F.zoek; $('#meer').textContent = F.zoek ? 'Klaar' : 'Alle';
   if (F.zoek && q) cats = cats.filter(c => normC(c).includes(q)).sort((a, b) => (normC(a).startsWith(q) ? 0 : 1) - (normC(b).startsWith(q) ? 0 : 1));
@@ -933,7 +978,7 @@ function vulCats() {
 }
 let methSeg;
 function vulMeth() {
-  const box = $('#stats'), lijst = METH.map(methNaam);
+  const box = $('#stats'), lijst = meth().map(methNaam);
   if (isPend({ status: F.status })) lijst.push(F.status);   // een pending-rij aanpassen
   box.querySelectorAll('button').forEach(b => b.remove());
   lijst.forEach(m => {
@@ -1106,9 +1151,9 @@ async function stuur(wat, body, melding) {
     return true;
   } catch (e) {
     if (e.message === 'veranderd') { toast('Die rij is intussen in de sheet veranderd. Vernieuwd.', 3500); return false; }
-    if (navigator.onLine && e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 4000); return false; }
+    if (navigator.onLine && !e.wacht && e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 4000); return false; }
     const q = wachtrij(); q.push({ id: nieuwUid(), wat, body }); zetWachtrij(q);
-    toast('Offline bewaard: wordt verstuurd zodra je internet hebt', 3200);
+    toast(e.wacht ? 'Bewaard op dit toestel, nog niet in je sheet' : 'Offline bewaard: wordt verstuurd zodra je internet hebt', 3200);
     netwerk();
     return false;
   }
@@ -1132,7 +1177,7 @@ async function verstuurWachtrij() {
       flushId = it.id;
       let res = null;
       try { res = await api(it.wat, { jaar: it.body.jaar }, it.body); }
-      catch (e) { if (/fetch|network|Failed/i.test(e.message)) break; toast('Niet verstuurd: ' + e.message, 4000); }
+      catch (e) { if (e.wacht || /fetch|network|Failed/i.test(e.message)) break; toast('Niet verstuurd: ' + e.message, 4000); }
       zetWachtrij(wachtrij().filter(x => x.id !== it.id));
       iets = true;
       if (it.wat === 'nieuw' && res && res.rij) {
@@ -1360,7 +1405,7 @@ $('#menu').onclick = () => actiemenu($('#menu'), [
   ['Vernieuwen', () => { laadInfo(); laadTab(); verstuurWachtrij(); }],
   ...(S.info ? [['Open in Google Sheets', () => window.open(S.info.url + (S.tab && S.tab.gid != null ? '#gid=' + S.tab.gid : ''), '_blank', 'noopener')]] : []),
   ...(top === self && document.fullscreenEnabled && (document.fullscreenElement || !matchMedia('(display-mode: fullscreen)').matches) ? [[document.fullscreenElement ? 'Volledig scherm sluiten' : 'Volledig scherm', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); }]] : []),
-  ['Open je journal', () => { location.href = '../journal/'; }],
+  metGoogle() ? ['Afmelden', afmelden] : ['Open je journal', () => { location.href = '../journal/'; }],
 ]);
 $('#plus').onclick = () => openForm(null);
 function netwerk() { $('#totlab').textContent = 'Uitgegeven' + (navigator.onLine ? '' : ', je bent offline'); }

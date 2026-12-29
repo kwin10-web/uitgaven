@@ -1,0 +1,234 @@
+/* Uitgaven met je eigen Google Drive, zonder Google-script. Wordt enkel geladen voor wie zich met Google aanmeldt.
+   De app vraagt alleen drive.file: ze kan enkel aan de bestanden die ze zelf maakte, niet aan de rest van je Drive.
+   api(wat, p, body) antwoordt net als het onderdeel "fin" van het Google-script van de journal. */
+window.FinGoogle = (() => {
+  'use strict';
+  const CLIENT = '715663813866-t1ef7n3mmps21136r5dmigfd8i1k1uko.apps.googleusercontent.com';
+  const RECHT = 'https://www.googleapis.com/auth/drive.file';
+  const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets', DRIVE = 'https://www.googleapis.com/drive/v3/files';
+  const M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const lees = k => { try { return localStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+  /* ---- aanmelden ---- */
+  let gis = null, client = null;
+  const laad = () => gis || (gis = new Promise((ja, nee) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => ja();
+    s.onerror = () => { gis = null; s.remove(); nee(new Error('Google is niet bereikbaar. Heb je internet?')); }; document.head.append(s);
+  }));
+  const token = () => { try { const t = JSON.parse(lees('fin-gtoken')); return t && t.tot > Date.now() + 60e3 ? t.t : ''; } catch { return ''; } };
+  async function login() {   // rechtstreeks vanuit een klik, anders houdt de browser het venster tegen
+    if (!window.google || !google.accounts) await laad();
+    const r = await new Promise((ja, nee) => {
+      client = google.accounts.oauth2.initTokenClient({ client_id: CLIENT, scope: RECHT, include_granted_scopes: false, login_hint: lees('fin-gmail') || undefined, callback: ja,
+        error_callback: e => nee(new Error(e && e.type === 'popup_failed_to_open' ? 'Je browser hield het venster van Google tegen.' : 'Het aanmelden is niet afgerond.')) });
+      client.requestAccessToken({ prompt: '' });
+    });
+    if (r.error) throw new Error(r.error === 'access_denied' ? 'Google gaf geen toegang.' : 'Aanmelden lukte niet (' + r.error + ').');
+    if (!google.accounts.oauth2.hasGrantedAllScopes(r, RECHT)) throw new Error('Geef bij Google ook toegang tot Drive, anders kan de app niets bewaren.');
+    return { t: r.access_token, tot: Date.now() + (r.expires_in || 3600) * 1000 };
+  }
+  function bewaarToken(t) {
+    zet('fin-google', '1'); zet('fin-gtoken', JSON.stringify(t));
+    // je adres enkel op dit toestel, zodat Google de volgende keer niet opnieuw vraagt welke account
+    if (!lees('fin-gmail')) vraag('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(d => zet('fin-gmail', d.user.emailAddress)).catch(() => {});
+  }
+
+  /* ---- vragen aan Google ---- */
+  const wacht = t => Object.assign(new Error(t), { wacht: true });   // wacht: niets verloren, straks opnieuw
+  async function vraag(url, method = 'GET', body) {
+    const t = token(); if (!t) throw wacht('Meld je opnieuw aan met Google.');
+    const r = await fetch(url, { method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    if (r.ok) return r.status === 204 ? {} : r.json();
+    let f = {}; try { f = (await r.json()).error || {}; } catch {}
+    const reden = JSON.stringify(f);
+    if (r.status === 401) { zet('fin-gtoken', null); throw wacht('Meld je opnieuw aan met Google.'); }
+    if (/SERVICE_DISABLED|accessNotConfigured/.test(reden)) throw wacht('Google Sheets staat nog niet aan voor deze app.');
+    if (r.status === 429 || r.status >= 500 || /rateLimitExceeded/i.test(reden)) throw wacht('Google is even bezet. Probeer het zo opnieuw.');
+    throw Object.assign(new Error(f.message ? 'Google: ' + String(f.message).slice(0, 160) : 'Google gaf fout ' + r.status), { status: r.status });
+  }
+  const A1 = (tab, r) => `'${String(tab).replace(/'/g, "''")}'!${r}`;
+  const waarden = async (id, ranges) => (await vraag(`${SHEETS}/${id}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&` + ranges.map(r => 'ranges=' + encodeURIComponent(r)).join('&'))).valueRanges.map(v => v.values || []);
+  const schrijf = (id, range, rij) => vraag(`${SHEETS}/${id}/values/${encodeURIComponent(range)}?valueInputOption=RAW`, 'PUT', { values: [rij] });   // RAW: tekst wordt nooit een formule
+  const wijzigSheet = (id, requests) => vraag(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests });
+
+  /* ---- de sheet van een jaar: opzoeken of leeg aanmaken ---- */
+  const naamVan = j => `mijn uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, bezig = {}, META = {};
+  async function zoek(j) {
+    if (lees(sleutel(j))) return lees(sleutel(j));
+    const q = `trashed = false and mimeType = 'application/vnd.google-apps.spreadsheet' and (name = '${naamVan(j)}' or appProperties has { key='uitgavenJaar' and value='${j}' })`;
+    const f = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=createdTime&pageSize=1&fields=files(id)`)).files[0];
+    if (f) zet(sleutel(j), f.id); return f ? f.id : '';
+  }
+  // per jaar één tegelijk: de maand en de categorieën worden samen opgevraagd en mogen geen twee sheets maken
+  const bestand = (j, maak) => bezig[j + !!maak] || (bezig[j + !!maak] = (async () => {
+    const id = await zoek(j); if (id || !maak) return id;
+    let vorig = null; const v = await zoek(j - 1);
+    if (v) { const [ov, me] = await waarden(v, [A1('overzicht', 'C1:P'), A1('jan', 'J6:J11')]); vorig = { blokken: blokkenUit(ov), meth: me.map(r => String(r[0] || '').trim()).filter(Boolean) }; }
+    const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', sjabloon(j, vorig)); zet(sleutel(j), d.spreadsheetId);
+    vraag(`${DRIVE}/${d.spreadsheetId}?fields=id`, 'PATCH', { appProperties: { uitgavenJaar: String(j) } }).catch(() => {});   // zo vindt de app ze ook terug als je de naam verandert
+    return d.spreadsheetId;
+  })().finally(() => { delete bezig[j + !!maak]; }));
+  async function meta(id, vers) {
+    if (!META[id] || vers) META[id] = (await vraag(`${SHEETS}/${id}?fields=sheets.properties(sheetId,title)`)).sheets.map(s => ({ gid: s.properties.sheetId, naam: s.properties.title }));
+    return META[id];
+  }
+
+  /* ---- de lege sheet, met dezelfde indeling als die van Kwinten ---- */
+  const UIT = ['🚗 auto', '⛽ tanken', '🅿️ parkeren', '🚆 transport', '🏠 wonen', '🛒 boodschappen', '🍽️ eten & drinken', '🎬 entertainment', '👕 kleding', '🛍️ winkelen', '🎁 cadeaus', '❤️ gezondheid', '🧴 verzorging', '🏋️ sport', '🐾 huisdieren', '📱 telecom & internet', '💼 werk', '📚 opleiding', '💰 belastingen', '🏦 bank & administratie', '🚫 boetes', '🛏️ accommodatie', '🛡️ verzekeringen', '🔄️ overschrijving'];
+  const IN = ['💼 loon', '💶 vergoedingen', '📈 interesten', '💸 terugbetalingen'], METH = ['kaart', 'cash', 'Edenred', 'eco'];
+  const K = i => String.fromCharCode(65 + i), serie = (j, m, d) => Math.round(Date.UTC(j, m, d) / 864e5) + 25569;
+  function sjabloon(jaar, vorig) {
+    const v = x => (x === '' || x == null ? {} : { userEnteredValue: typeof x === 'number' ? { numberValue: x } : x[0] === '=' ? { formulaValue: x } : { stringValue: x } });
+    const KOP = { textFormat: { bold: true }, backgroundColorStyle: { rgbColor: { red: .93, green: .9, blue: .85 } } }, kop = x => ({ ...v(x), userEnteredFormat: KOP });
+    const oud = (re, st) => { const b = vorig && vorig.blokken.find(b => re.test(b.naam)); return b ? b.rijen.map(r => r.naam) : st; };
+    const uit = oud(/^uitgaven/i, UIT), groot = oud(/^grote/i, []), inn = oud(/^inkomst/i, IN), rek = oud(/^rekening/i, ['💰 spaarrekening']), meth = (vorig && vorig.meth.length ? vorig.meth : METH).slice(0, 6);
+    const vast = ((vorig && vorig.blokken.find(b => /^vaste/i.test(b.naam))) || { rijen: [] }).rijen;
+    // overzicht: per blok een regel per categorie, met de som van elke maand
+    const R = [[], ['', '', '', '', ...M.map(m => m.toUpperCase())]], plek = [], rij = (naam, cellen) => R.push(['', '', `=SUM(E${R.length + 1}:P${R.length + 1})`, naam, ...cellen]);
+    const blok = (naam, namen, leeg, min = '') => {
+      R.push(['', '', naam]); plek.push(R.length - 1);
+      [...namen, ...Array(leeg).fill('')].forEach(n => { const r = R.length + 1; rij(n, M.map(m => `=IF($D${r}="";"";${min}SUMIF(${m}!$F$4:$F;$D${r};${m}!$D$4:$D))`)); }); R.push([]);
+    };
+    blok('uitgaven', uit, 3); blok('grote aankopen / onverwachte kosten', groot, Math.max(3, 8 - groot.length));
+    R.push(['', '', 'vaste kosten']); plek.push(R.length - 1); vast.forEach(r => rij(r.naam, r.m.map(n => n || ''))); R.push([], []);
+    blok('inkomsten', inn, 3); blok('rekeningen', rek, 0, '-');
+    const eur = { numberFormat: { type: 'NUMBER', pattern: '#,##0.00' } }, dag = { numberFormat: { type: 'DATE', pattern: 'dd/mm/yyyy' } };
+    const breedte = (sheetId, van, tot, px) => ({ updateDimensionProperties: { range: { sheetId, dimension: 'COLUMNS', startIndex: van, endIndex: tot }, properties: { pixelSize: px }, fields: 'pixelSize' } });
+    const rows = (R, n, kopRijen = [], fmt = {}) => Array.from({ length: n }, (_, i) => ({ values: Array.from({ length: Math.max(fmt.kol || 0, (R[i] || []).length) }, (_, c) => { const x = (R[i] || [])[c]; return kopRijen.includes(i) && x ? kop(x) : { ...v(x), ...(fmt[c] && i >= fmt.van ? { userEnteredFormat: fmt[c] } : {}) }; }) }));
+    const ovFmt = { van: 2, kol: 16, 2: eur }; for (let c = 4; c < 16; c++) ovFmt[c] = eur;
+    const kolommen = l => l.map(px => ({ pixelSize: px }));
+    const sheets = [{ properties: { sheetId: 1, title: 'overzicht', gridProperties: { rowCount: Math.max(100, R.length + 20), columnCount: 16, frozenRowCount: 2 } }, data: [{ rowData: rows(R, R.length, [1, ...plek], ovFmt), columnMetadata: kolommen([20, 20, 110, 230, ...M.map(() => 85)]) }] }];
+    M.forEach((m, i) => {
+      const N = 500, T = [[], [], ['', 'datum', 'aan / van', 'bedrag', 'status', 'categorie', 'notitie', '', '', 'betaalmethodes', 'totaal']], zetCel = (r, c, x) => { (T[r - 1] = T[r - 1] || [])[c] = x; };
+      // wat er nog op stond: vul je dat in bij een maand, dan loopt het in de volgende maanden vanzelf door
+      meth.forEach((x, k) => { const r = 4 + k; zetCel(r, 1, serie(jaar, i, 1)); zetCel(r, 2, 'resterend bedrag ' + x); zetCel(r, 3, i ? `=IF(${M[i - 1]}!$D${r}="";"";${M[i - 1]}!$K${r + 2})` : ''); zetCel(r, 4, x); });
+      zetCel(5, 9, 'pending'); for (let k = 0; k < 6; k++) zetCel(6 + k, 9, i ? `=IF(jan!$J${6 + k}="";"";jan!$J${6 + k})` : meth[k] || '');
+      for (let r = 5; r < 12; r++) zetCel(r, 10, `=IF($J${r}="";"";SUMIF($E$4:$E;$J${r};$D$4:$D))`);
+      const bereik = (a, b, x) => ({ sheetId: 10 + i, startRowIndex: 3, endRowIndex: N, startColumnIndex: a, endColumnIndex: b, ...x });
+      sheets.push({
+        properties: { sheetId: 10 + i, title: m, gridProperties: { rowCount: N, columnCount: 14, frozenRowCount: 3 } },
+        data: [{ rowData: rows(T, N, [2], { van: 3, kol: 11, 1: dag, 3: eur, 10: eur }), columnMetadata: kolommen([20, 95, 220, 95, 95, 190, 220, 20, 20, 130, 100]).map((x, c) => (c === 7 ? { ...x, hiddenByUser: true } : x)) }],   // kolom H: kenmerk van de app, tegen dubbels
+        _v: bereik,
+      });
+    });
+    // keuzelijsten in de sheet zelf
+    sheets.slice(1).forEach(s => { const mag = (van) => ({ condition: { type: 'ONE_OF_RANGE', values: [{ userEnteredValue: van }] }, strict: false, showCustomUi: true });
+      s.data[0].rowData.slice(3).forEach(r => { r.values[4].dataValidation = mag('=jan!$J$5:$J$11'); r.values[5].dataValidation = mag(`=overzicht!$D$4:$D$${R.length}`); }); delete s._v; });
+    return { properties: { title: naamVan(jaar), locale: 'nl_BE', timeZone: 'Europe/Brussels' }, sheets };
+  }
+
+  /* ---- lezen ---- */
+  const getal = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : null), tekst = x => String(x == null ? '' : x), cent = n => Math.round((+n || 0) * 100);
+  const datum = d => (typeof d === 'number' ? new Date(Math.round((d - 25569) * 864e5)).toISOString().slice(0, 10) : tekst(d));
+  const kopRij = v => v.slice(0, 15).findIndex(r => tekst(r[0]).trim().toLowerCase() === 'datum') + 1;
+  function rijenUit(v) {   // v: kolommen B tot K
+    const kop = kopRij(v), rijen = [], saldo = []; if (!kop) return { kop, rijen, saldo };
+    const heeft = {};
+    for (let i = kop; i < v.length; i++) {
+      const r = v[i]; if (!tekst(r[0]) && !tekst(r[1]) && !tekst(r[2])) continue;
+      const start = /^resterend/i.test(tekst(r[1])); if (start && typeof r[2] === 'number') heeft[tekst(r[3]).toLowerCase()] = 1;
+      rijen.push({ rij: i + 1, datum: datum(r[0]), wie: tekst(r[1]), bedrag: getal(r[2]), status: tekst(r[3]), cat: tekst(r[4]), notitie: tekst(r[5]), start });
+    }
+    for (let i = kop; i < Math.min(v.length, kop + 12); i++) {   // een saldo zonder beginbedrag zegt niets: dan niet tonen
+      const n = tekst(v[i][8]).trim(), b = v[i][9]; if (!n) { if (saldo.length) break; continue; }
+      if (n.toLowerCase() === 'pending' ? b : heeft[n.toLowerCase()]) saldo.push({ naam: n, bedrag: getal(b) });
+    }
+    return { kop, rijen, saldo };
+  }
+  function blokkenUit(v) {   // v: kolommen C tot P van het tabblad overzicht
+    const blokken = []; let blok = null;
+    v.forEach((r, i) => {
+      const kop = typeof r[0] === 'string' ? r[0].trim() : '', naam = tekst(r[1]), m = M.map((_, k) => getal(r[2 + k]));
+      if (kop && !naam.trim()) { blok = { naam: kop, rij: i + 1, rijen: [] }; blokken.push(blok); return; }
+      if (!blok || !naam.trim() || (getal(r[0]) === null && m.every(n => n === null))) return;
+      blok.rijen.push({ rij: i + 1, naam, totaal: getal(r[0]) || 0, m });
+    });
+    return blokken.filter(b => b.rijen.length || /^vaste/i.test(b.naam));
+  }
+  async function overzicht(id) {
+    const s = (await meta(id)).find(x => x.naam.trim().toLowerCase() === 'overzicht'); if (!s) throw new Error('Het tabblad overzicht staat niet meer in je sheet.');
+    return { tab: s.naam, gid: s.gid, blokken: blokkenUit((await waarden(id, [A1(s.naam, 'C1:P')]))[0]) };
+  }
+  async function info(jaar, id) {
+    if (!id) return { jaar, tabs: [], url: '', cats: [...UIT, ...IN, '💰 spaarrekening'], status: [...METH, 'pending'], meth: METH, catTel: {}, wies: [] };
+    const alle = await meta(id, true), ov = alle.find(s => s.naam.trim().toLowerCase() === 'overzicht'), rest = alle.filter(s => s !== ov);
+    const v = await waarden(id, [...rest.map(s => A1(s.naam, 'B1:K')), ...(ov ? [A1(ov.naam, 'C1:P')] : [])]), tabs = [], catTel = {}, wies = {}; let meth = null;
+    rest.forEach((s, i) => {
+      if (!kopRij(v[i])) return; const maand = M.indexOf(s.naam.toLowerCase()), { rijen, kop } = rijenUit(v[i]); tabs.push({ naam: s.naam, gid: s.gid, maand });
+      if (maand === 0) meth = v[i].slice(kop, kop + 9).map(r => tekst(r[8]).trim()).filter(x => x && x.toLowerCase() !== 'pending');
+      rijen.forEach(r => {
+        if (r.start) return; if (r.cat) catTel[r.cat] = (catTel[r.cat] || 0) + 1;
+        const w = r.wie.trim().toLowerCase(); if (!w) return; const o = wies[w];
+        if (!o || o.datum <= r.datum) wies[w] = { wie: r.wie.trim(), cat: r.cat, status: r.status, datum: r.datum, n: ((o || {}).n || 0) + 1 }; else o.n++;
+      });
+    });
+    const cats = ov ? blokkenUit(v[rest.length]).filter(b => !/^vaste/i.test(b.naam)).flatMap(b => b.rijen.map(r => r.naam)) : [];
+    meth = meth && meth.length ? meth : METH;
+    return { jaar, url: url(id), tabs, cats: cats.length ? cats : Object.keys(catTel), status: [...meth, 'pending'], meth, catTel, wies: Object.values(wies) };
+  }
+  const url = id => `https://docs.google.com/spreadsheets/d/${id}/edit`;
+
+  /* ---- bewaren ---- */
+  function rijVan(b) {
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b.datum || ''), n = Number(b.bedrag); if (!d || !isFinite(n)) throw new Error('datum of bedrag ongeldig');
+    return [serie(+d[1], d[2] - 1, +d[3]), tekst(b.wie).slice(0, 200), cent(n) / 100, tekst(b.status).slice(0, 60), tekst(b.cat).slice(0, 100), tekst(b.notitie).slice(0, 500)];
+  }
+  async function overzichtZet(id, wat, b) {
+    const o = await overzicht(id), rij = +b.rij || 0, blok = o.blokken.find(x => (wat === 'beginbedrag' ? /^rekening/i : /^vaste/i).test(x.naam)); if (!blok) throw new Error('blok niet gevonden in overzicht');
+    const nu = blok.rijen.find(r => r.rij === rij), dim = (soort, van) => ({ [soort]: { range: { sheetId: o.gid, dimension: 'ROWS', startIndex: van, endIndex: van + 1 }, ...(soort === 'insertDimension' ? { inheritFromBefore: false } : {}) } });
+    if (rij) { const w = b.was || {}, m0 = w.m || []; if (!nu || nu.naam !== tekst(w.naam) || cent(nu.totaal) !== cent(w.totaal) || nu.m.some((n, i) => cent(n) !== cent(m0[i]))) throw new Error('veranderd'); }
+    const cel = (r, c, w) => ({ updateCells: { start: { sheetId: o.gid, rowIndex: r - 1, columnIndex: c }, rows: [{ values: w.map(x => (x === '' ? {} : { userEnteredValue: typeof x === 'number' ? { numberValue: x } : x.f ? { formulaValue: x.f } : { stringValue: x } })) }], fields: 'userEnteredValue' } }), doe = [];
+    if (wat === 'beginbedrag') {
+      if (!nu || !/spaar/i.test(nu.naam) || typeof b.bedrag !== 'number' || !isFinite(b.bedrag)) throw new Error('beginbedrag ongeldig');
+      doe.push(cel(rij, 2, [{ f: `=SUM(E${rij}:P${rij})+(${cent(b.bedrag)})/100` }]));
+    } else if (wat === 'vastwis') { if (!nu) throw new Error('rij ongeldig'); doe.push(dim('deleteDimension', rij - 1)); }
+    else {
+      const naam = tekst(b.naam).slice(0, 100), m = b.m; if (!naam.trim() || !Array.isArray(m) || m.length !== 12 || m.some(n => n !== null && !Number.isFinite(n))) throw new Error('naam of bedragen ongeldig');
+      const r = rij || (blok.rijen.length ? blok.rijen[blok.rijen.length - 1].rij : blok.rij) + 1;
+      if (!rij) doe.push(dim('insertDimension', r - 1), { repeatCell: { range: { sheetId: o.gid, startRowIndex: r - 1, endRowIndex: r, startColumnIndex: 2, endColumnIndex: 16 }, cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0.00' } } }, fields: 'userEnteredFormat' } });
+      doe.push(cel(r, 2, [{ f: `=SUM(E${r}:P${r})` }, naam, ...m.map(n => (n ? cent(n) / 100 : ''))]));
+    }
+    await wijzigSheet(id, doe); return overzicht(id);
+  }
+  // één wijziging tegelijk: anders kiezen twee uitgaven dezelfde lege rij
+  let rijtje = Promise.resolve(); const omBeurten = f => { const p = rijtje.then(f, f); rijtje = p.catch(() => {}); return p; };
+  async function doe(wat, jaar, p, b) {
+    const dit = new Date().getFullYear(), id = await bestand(jaar, jaar === dit || wat === 'nieuw');
+    if (wat === 'info') {
+      if (id) { const f = await vraag(`${DRIVE}/${id}?fields=trashed`); if (f.trashed) throw Object.assign(new Error('weg'), { status: 404 }); }
+      return info(jaar, id);
+    }
+    if (!id) throw new Error(`Voor ${jaar} is er nog geen sheet.`);
+    if (wat === 'overzicht') return { ...(await overzicht(id)), jaar: String(jaar), url: url(id) };
+    if (['vast', 'vastwis', 'beginbedrag'].includes(wat)) return { ...(await omBeurten(() => overzichtZet(id, wat, b))), jaar: String(jaar), url: url(id) };
+    const naam = tekst(b ? b.tab : p.tab), s = (await meta(id)).find(x => x.naam === naam) || (await meta(id, true)).find(x => x.naam === naam); if (!s) throw new Error(`Het tabblad ${naam} staat niet in je sheet.`);
+    if (wat === 'tab') { const r = rijenUit((await waarden(id, [A1(naam, 'B1:K')]))[0]); return { tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo }; }
+    return omBeurten(async () => {
+      const v = (await waarden(id, [A1(naam, 'B1:H')]))[0], kop = kopRij(v), rij = +b.rij; if (!kop) throw new Error(`Het tabblad ${naam} heeft geen kolom "datum" meer.`);
+      if (wat === 'nieuw') {
+        const al = b.uid ? v.findIndex(r => r[6] === b.uid) : -1; if (al >= 0) return { ok: true, dubbel: true, rij: al + 1 };
+        let r = Math.max(kop, v.findLastIndex(r => tekst(r[0]) || tekst(r[1]) || tekst(r[2])) + 1) + 1;
+        await schrijfNieuw(id, s, r, [...rijVan(b), tekst(b.uid)]); return { ok: true, rij: r };
+      }
+      if (!(rij > kop)) throw new Error('rij ongeldig');
+      const nu = v[rij - 1] || []; if (b.was && (tekst(nu[1]) !== tekst(b.was.wie) || cent(nu[2]) !== cent(b.was.bedrag))) throw new Error('veranderd');
+      if (wat === 'wijzig') await schrijf(id, A1(naam, `B${rij}:G${rij}`), rijVan(b));
+      else if (wat === 'wis') await wijzigSheet(id, [{ deleteRange: { range: { sheetId: s.gid, startRowIndex: rij - 1, endRowIndex: rij, startColumnIndex: 1, endColumnIndex: 8 }, shiftDimension: 'ROWS' } }]);
+      else throw new Error('onbekend');
+      return { ok: true };
+    });
+  }
+  async function schrijfNieuw(id, s, r, w) {
+    try { await schrijf(id, A1(s.naam, `B${r}:H${r}`), w); }
+    catch (e) { if (!/exceeds grid/i.test(e.message)) throw e; await wijzigSheet(id, [{ appendDimension: { sheetId: s.gid, dimension: 'ROWS', length: 200 } }]); await schrijf(id, A1(s.naam, `B${r}:H${r}`), w); }
+  }
+  async function api(wat, p = {}, b = null) {
+    const jaar = +String(p.jaar || new Date().getFullYear()).replace(/\D/g, '').slice(0, 4);
+    try { return await doe(wat, jaar, p, b); }
+    catch (e) {   // je gooide de sheet weg of ze is verhuisd: opnieuw zoeken
+      if (e.status !== 404 || !lees(sleutel(jaar))) throw e;
+      zet(sleutel(jaar), null); return doe(wat, jaar, p, b);
+    }
+  }
+  return { laad, login, bewaarToken, token, api, sjabloon };
+})();
