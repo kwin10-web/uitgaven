@@ -296,7 +296,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
       <div class="k-seg" id="soort"><button type="button" data-s="uit" aria-pressed="true">Uitgave</button><button type="button" data-s="in" aria-pressed="false">Inkomst</button></div>
       <button type="button" class="k-knop stil rond" id="sluit" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <label class="amt" id="amt"><span aria-hidden="true">€</span><input id="bedrag" inputmode="decimal" placeholder="0" aria-label="Bedrag"></label>
+    <label class="amt" id="amt"><span aria-hidden="true">€</span><input id="bedrag" data-teken inputmode="decimal" placeholder="0" aria-label="Bedrag"></label>
     <div class="wieveld"><label class="k-veld"><input id="wie" placeholder=" " enterkeyhint="done" autocapitalize="words" autocomplete="off"><span>Winkel of persoon</span></label><div class="k-pop" id="tips" hidden></div></div>
     <div class="catblok"><div class="flab k-klein"><span>Categorie</span><button type="button" id="meer">Alle</button></div>
       <label class="k-veld" id="catveld" hidden><input id="catq" type="search" placeholder=" " autocomplete="off" enterkeyhint="done"><span>Zoek een categorie</span></label>
@@ -445,7 +445,10 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   function komma() { if (vers) { tekst = ''; vers = false; } const d = laatst(tekst); if (!d.includes(',')) tekst += (d ? '' : '0') + ','; schrijf(); }
   function reken(t) {
     if (vers) { const n = getal(); tekst = n ? String(n).replace('.', ',') : ''; vers = false; }
-    tekst = tekst.replace(/[,+-]$/, ''); if (tekst || t === '-') tekst += t; schrijf();
+    tekst = tekst.replace(/[,+-]$/, '');
+    if (!tekst && 'teken' in F.x.dataset) F.x.dispatchEvent(new CustomEvent('cb-teken', { detail: t }));   // vooraan kiest het teken inkomst of uitgave
+    else if (tekst || t === '-') tekst += t;
+    schrijf();
   }
   const plus = () => reken('+'), minus = () => reken('-');
 
@@ -1161,8 +1164,9 @@ function vulDatum() {
   $('#rpil').hidden = !S.reis; $('#rpil').textContent = 'reis: ' + S.reis;
   setTimeout(onthoudConcept);
 }
-const soortSeg = segment($('#soort'), b => { F.soort = b.dataset.s; });
-function zetSoort(s) { F.soort = s; soortSeg.zet($(`#soort [data-s=${s}]`)); }
+const soortHint = () => { $('#bedrag')._hint = F.soort === 'in' ? 'Inkomst' : 'Uitgave'; };
+const soortSeg = segment($('#soort'), b => { F.soort = b.dataset.s; soortHint(); });
+function zetSoort(s) { F.soort = s; soortHint(); soortSeg.zet($(`#soort [data-s=${s}]`)); }
 // wat je aan het typen bent, blijft bewaard tot je het bewaart of zelf wegklikt: ook als de app intussen herlaadt
 const CONCEPT = 'fin-concept', CONCEPT_MS = 30 * 60e3;
 const wisConcept = () => { try { localStorage.removeItem(CONCEPT); } catch {} };
@@ -1224,6 +1228,9 @@ const bladOp = () => {
   f.style.setProperty('--op-blok', Math.max(0, Math.min(H + a.offsetTop + a.offsetHeight + 14 - f.offsetHeight, innerHeight - f.offsetHeight)) + 'px');
   setTimeout(() => { f.scrollTop = 0; scrollTo(0, y); });
 };
+// + of − vóór het bedrag: inkomst of uitgave
+$('#bedrag').addEventListener('cb-teken', e => zetSoort(e.detail === '+' ? 'in' : 'uit'));
+$('#bedrag').addEventListener('input', e => { const x = e.target, m = /^\s*([+\-−–])\s*/.exec(x.value); if (!m || x.classList.contains('cb-nu')) return; const c = Math.max(0, x.selectionStart - m[0].length); x.value = x.value.slice(m[0].length); x.setSelectionRange(c, c); zetSoort(m[1] === '+' ? 'in' : 'uit'); });
 $('#bedrag').addEventListener('cb-open', bladOp);
 addEventListener('resize', () => { if ($('#bedrag').classList.contains('cb-nu')) bladOp(); });   // gedraaid of volledig scherm
 $('#bedrag').addEventListener('cb-dicht', () => $('#frm').style.removeProperty('--op-blok'));
