@@ -1,11 +1,12 @@
 /* Uitgaven met je eigen Google Drive, zonder Google-script. Wordt enkel geladen voor wie zich met Google aanmeldt.
    Ze zoekt in je Drive je eigen sheet "uitgaven (JAAR)", ook als "Kopie van ...", en maakt er pas een als die er niet is.
-   Rechten: je sheets lezen en bewaren, en van je andere bestanden enkel de naam zien (om je sheet te vinden).
+   Je uitgavensheets komen samen in een map "Uitgaven". Rechten: je sheets lezen en bewaren, en van je andere bestanden enkel
+   de naam en de plaats, niet de inhoud (om je sheet te vinden en in de map te zetten).
    api(wat, p, body) antwoordt net als het onderdeel "fin" van het Google-script van de journal. */
 window.FinGoogle = (() => {
   'use strict';
   const CLIENT = '715663813866-t1ef7n3mmps21136r5dmigfd8i1k1uko.apps.googleusercontent.com';
-  const RECHT = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.metadata.readonly'];
+  const RECHT = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.metadata', 'https://www.googleapis.com/auth/drive.file'];
   const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets', DRIVE = 'https://www.googleapis.com/drive/v3/files';
   const M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   const lees = k => { try { return localStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
@@ -25,7 +26,7 @@ window.FinGoogle = (() => {
       client.requestAccessToken({ prompt: '' });
     });
     if (r.error) throw new Error(r.error === 'access_denied' ? 'Google gaf geen toegang.' : 'Aanmelden lukte niet (' + r.error + ').');
-    if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...RECHT)) throw new Error('Vink bij Google beide vakjes aan, anders vindt de app je sheet niet.');
+    if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...RECHT)) throw new Error('Vink bij Google alle vakjes aan, anders vindt de app je sheet niet.');
     return { t: r.access_token, tot: Date.now() + (r.expires_in || 3600) * 1000 };
   }
   function bewaarToken(t) {
@@ -61,12 +62,24 @@ window.FinGoogle = (() => {
     const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name)`)).files.filter(f => re.test(f.name)), f = l.find(f => f.name.trim().toLowerCase() === naamVan(j)) || l[0];
     if (f) zet(sleutel(j), f.id); return f ? f.id : '';
   }
+  // al je uitgavensheets samen in de map "Uitgaven". Enkel wat los in Mijn Drive staat: wat je zelf ergens in een map zette, blijft daar.
+  let gebundeld = false;
+  async function bundel() {
+    if (gebundeld) return; gebundeld = true;
+    try {
+      const zoekQ = (q, velden) => vraag(`${DRIVE}?q=${encodeURIComponent("trashed = false and 'me' in owners and " + q)}&orderBy=createdTime&pageSize=200&fields=files(${velden})`).then(d => d.files);
+      const [wortel, sheets] = await Promise.all([vraag(`${DRIVE}/root?fields=id`), zoekQ("mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'", 'id,name,parents')]);
+      const los = sheets.filter(f => /uitgaven\s*\(\d{4}\)/i.test(f.name) && (f.parents || []).includes(wortel.id)); if (!los.length) return;
+      const MAP = 'application/vnd.google-apps.folder', er = (await zoekQ(`mimeType = '${MAP}' and name = 'Uitgaven'`, 'id'))[0], map = er || await vraag(`${DRIVE}?fields=id`, 'POST', { name: 'Uitgaven', mimeType: MAP });
+      for (const f of los) await vraag(`${DRIVE}/${f.id}?addParents=${map.id}&removeParents=${wortel.id}&fields=id`, 'PATCH', {});
+    } catch { gebundeld = false; }   // enkel orde in je Drive: de app werkt ook zonder, volgende keer opnieuw
+  }
   // per jaar één tegelijk: de maand en de categorieën worden samen opgevraagd en mogen geen twee sheets maken
   const bestand = (j, maak) => bezig[j + !!maak] || (bezig[j + !!maak] = (async () => {
     const id = await zoek(j); if (id || !maak) return id;
     let vorig = null; const v = await zoek(j - 1);
     if (v) { const [ov, me] = await waarden(v, [A1('overzicht', 'C1:P'), A1('jan', 'J6:J11')]); vorig = { blokken: blokkenUit(ov), meth: me.map(r => String(r[0] || '').trim()).filter(Boolean) }; }
-    const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', sjabloon(j, vorig)); zet(sleutel(j), d.spreadsheetId);
+    const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', sjabloon(j, vorig)); zet(sleutel(j), d.spreadsheetId); gebundeld = false; setTimeout(bundel, 1500);
     return d.spreadsheetId;
   })().finally(() => { delete bezig[j + !!maak]; }));
   async function meta(id, vers) {
@@ -214,7 +227,7 @@ window.FinGoogle = (() => {
   async function doe(wat, jaar, p, b) {
     const id = await bestand(jaar, wat === 'nieuw'), leeg = { rijen: [], saldo: [] };   // pas een nieuwe sheet als je iets ingeeft en er nog geen is
     if (wat === 'info') {
-      if (id) { const f = await vraag(`${DRIVE}/${id}?fields=trashed`); if (f.trashed) throw Object.assign(new Error('weg'), { status: 404 }); }
+      if (id) { const f = await vraag(`${DRIVE}/${id}?fields=trashed`); if (f.trashed) throw Object.assign(new Error('weg'), { status: 404 }); setTimeout(bundel, 1500); }
       return info(jaar, id);
     }
     if (!id && wat === 'tab' && jaar >= new Date().getFullYear()) return { tab: p.tab, ...leeg };
