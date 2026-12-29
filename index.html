@@ -634,7 +634,7 @@ function googleGate() {   // geeft 'google' of, voor wie de journal gebruikt, 'l
     const w = el('div', 'gate'), f = el('div'), slot = el('div'), seg = el('div', 'k-seg'), go = el('button', 'k-knop hoofd', 'Aanmelden met Google'), msg = el('p', 'msg'), j = el('a', null, 'Aanmelden via je journal'), l = el('a', null, 'Ik heb een scriptlink');
     let mijn = true; slot.innerHTML = svg([SLOT]); go.type = 'button'; msg.setAttribute('role', 'status'); seg.setAttribute('aria-label', 'Dit toestel');
     [['1', 'Mijn toestel'], ['', 'Gedeeld toestel']].forEach(([t, n]) => { const b = el('button', null, n); b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', !!t); seg.append(b); });
-    f.append(slot, el('h2', 'k-titel', 'Uitgaven'), el('p', null, 'Je uitgaven komen in een sheet in je eigen Google Drive. De app kan niet aan je andere bestanden.'));
+    f.append(slot, el('h2', 'k-titel', 'Uitgaven'), el('p', null, `De app gebruikt de sheet "uitgaven (${new Date().getFullYear()})" in je eigen Google Drive. Heb je er nog geen, dan komt ze er vanzelf.`));
     if (window.GAST) f.append(seg, el('p', 'k-klein', 'Op een gedeeld toestel blijft niets bewaard als je dit tabblad sluit.'));
     j.href = '../journal/'; l.href = '#'; l.onclick = e => { e.preventDefault(); w.remove(); done('link'); };
     f.append(go, msg, j, l); w.append(f); document.body.append(w); if (window.GAST) segment(seg, b => { mijn = !!b.dataset.t; });
@@ -1186,7 +1186,7 @@ async function verstuurWachtrij() {
       }
     }
   } finally { flushing = false; flushId = ''; }
-  if (iets) laadTab();
+  if (iets) { laadTab(); if (metGoogle() && S.info && !S.info.url) laadInfo(true); }   // je sheet is net aangemaakt
 }
 
 /* ---------------- overzicht: het tabblad "overzicht" van je sheet, een heel jaar ---------------- */
@@ -1403,7 +1403,7 @@ $('#cur').onclick = () => {
 };
 $('#menu').onclick = () => actiemenu($('#menu'), [
   ['Vernieuwen', () => { laadInfo(); laadTab(); verstuurWachtrij(); }],
-  ...(S.info ? [['Open in Google Sheets', () => window.open(S.info.url + (S.tab && S.tab.gid != null ? '#gid=' + S.tab.gid : ''), '_blank', 'noopener')]] : []),
+  ...(S.info && S.info.url ? [['Open in Google Sheets', () => window.open(S.info.url + (S.tab && S.tab.gid != null ? '#gid=' + S.tab.gid : ''), '_blank', 'noopener')]] : []),
   ...(top === self && document.fullscreenEnabled && (document.fullscreenElement || !matchMedia('(display-mode: fullscreen)').matches) ? [[document.fullscreenElement ? 'Volledig scherm sluiten' : 'Volledig scherm', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); }]] : []),
   metGoogle() ? ['Afmelden', afmelden] : ['Open je journal', () => { location.href = '../journal/'; }],
 ]);

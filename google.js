@@ -1,10 +1,11 @@
 /* Uitgaven met je eigen Google Drive, zonder Google-script. Wordt enkel geladen voor wie zich met Google aanmeldt.
-   De app vraagt alleen drive.file: ze kan enkel aan de bestanden die ze zelf maakte, niet aan de rest van je Drive.
+   Ze zoekt in je Drive je eigen sheet "uitgaven (JAAR)", ook als "Kopie van ...", en maakt er pas een als die er niet is.
+   Rechten: je sheets lezen en bewaren, en van je andere bestanden enkel de naam zien (om je sheet te vinden).
    api(wat, p, body) antwoordt net als het onderdeel "fin" van het Google-script van de journal. */
 window.FinGoogle = (() => {
   'use strict';
   const CLIENT = '715663813866-t1ef7n3mmps21136r5dmigfd8i1k1uko.apps.googleusercontent.com';
-  const RECHT = 'https://www.googleapis.com/auth/drive.file';
+  const RECHT = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.metadata.readonly'];
   const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets', DRIVE = 'https://www.googleapis.com/drive/v3/files';
   const M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   const lees = k => { try { return localStorage.getItem(k); } catch { return null; } }, zet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
@@ -19,12 +20,12 @@ window.FinGoogle = (() => {
   async function login() {   // rechtstreeks vanuit een klik, anders houdt de browser het venster tegen
     if (!window.google || !google.accounts) await laad();
     const r = await new Promise((ja, nee) => {
-      client = google.accounts.oauth2.initTokenClient({ client_id: CLIENT, scope: RECHT, include_granted_scopes: false, login_hint: lees('fin-gmail') || undefined, callback: ja,
+      client = google.accounts.oauth2.initTokenClient({ client_id: CLIENT, scope: RECHT.join(' '), include_granted_scopes: false, login_hint: lees('fin-gmail') || undefined, callback: ja,
         error_callback: e => nee(new Error(e && e.type === 'popup_failed_to_open' ? 'Je browser hield het venster van Google tegen.' : 'Het aanmelden is niet afgerond.')) });
       client.requestAccessToken({ prompt: '' });
     });
     if (r.error) throw new Error(r.error === 'access_denied' ? 'Google gaf geen toegang.' : 'Aanmelden lukte niet (' + r.error + ').');
-    if (!google.accounts.oauth2.hasGrantedAllScopes(r, RECHT)) throw new Error('Geef bij Google ook toegang tot Drive, anders kan de app niets bewaren.');
+    if (!google.accounts.oauth2.hasGrantedAllScopes(r, ...RECHT)) throw new Error('Vink bij Google beide vakjes aan, anders vindt de app je sheet niet.');
     return { t: r.access_token, tot: Date.now() + (r.expires_in || 3600) * 1000 };
   }
   function bewaarToken(t) {
@@ -52,11 +53,12 @@ window.FinGoogle = (() => {
   const wijzigSheet = (id, requests) => vraag(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests });
 
   /* ---- de sheet van een jaar: opzoeken of leeg aanmaken ---- */
-  const naamVan = j => `mijn uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, bezig = {}, META = {};
+  const naamVan = j => `uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, bezig = {}, META = {};
   async function zoek(j) {
     if (lees(sleutel(j))) return lees(sleutel(j));
-    const q = `trashed = false and mimeType = 'application/vnd.google-apps.spreadsheet' and (name = '${naamVan(j)}' or appProperties has { key='uitgavenJaar' and value='${j}' })`;
-    const f = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=createdTime&pageSize=1&fields=files(id)`)).files[0];
+    // enkel wat van jou is: een sheet die iemand met je deelt, blijft ongemoeid
+    const q = "trashed = false and 'me' in owners and mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'", re = new RegExp(`uitgaven\\s*\\(${j}\\)`, 'i');
+    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name)`)).files.filter(f => re.test(f.name)), f = l.find(f => f.name.trim().toLowerCase() === naamVan(j)) || l[0];
     if (f) zet(sleutel(j), f.id); return f ? f.id : '';
   }
   // per jaar één tegelijk: de maand en de categorieën worden samen opgevraagd en mogen geen twee sheets maken
@@ -65,7 +67,6 @@ window.FinGoogle = (() => {
     let vorig = null; const v = await zoek(j - 1);
     if (v) { const [ov, me] = await waarden(v, [A1('overzicht', 'C1:P'), A1('jan', 'J6:J11')]); vorig = { blokken: blokkenUit(ov), meth: me.map(r => String(r[0] || '').trim()).filter(Boolean) }; }
     const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', sjabloon(j, vorig)); zet(sleutel(j), d.spreadsheetId);
-    vraag(`${DRIVE}/${d.spreadsheetId}?fields=id`, 'PATCH', { appProperties: { uitgavenJaar: String(j) } }).catch(() => {});   // zo vindt de app ze ook terug als je de naam verandert
     return d.spreadsheetId;
   })().finally(() => { delete bezig[j + !!maak]; }));
   async function meta(id, vers) {
@@ -107,7 +108,7 @@ window.FinGoogle = (() => {
       const bereik = (a, b, x) => ({ sheetId: 10 + i, startRowIndex: 3, endRowIndex: N, startColumnIndex: a, endColumnIndex: b, ...x });
       sheets.push({
         properties: { sheetId: 10 + i, title: m, gridProperties: { rowCount: N, columnCount: 14, frozenRowCount: 3 } },
-        data: [{ rowData: rows(T, N, [2], { van: 3, kol: 11, 1: dag, 3: eur, 10: eur }), columnMetadata: kolommen([20, 95, 220, 95, 95, 190, 220, 20, 20, 130, 100]).map((x, c) => (c === 7 ? { ...x, hiddenByUser: true } : x)) }],   // kolom H: kenmerk van de app, tegen dubbels
+        data: [{ rowData: rows(T, N, [2], { van: 3, kol: 11, 1: dag, 3: eur, 10: eur }), columnMetadata: kolommen([20, 95, 220, 95, 95, 190, 220, 20, 20, 130, 100]) }],
         _v: bereik,
       });
     });
@@ -145,9 +146,10 @@ window.FinGoogle = (() => {
     });
     return blokken.filter(b => b.rijen.length || /^vaste/i.test(b.naam));
   }
+  const kaal = ({ gid, blokken }) => ({ gid, blokken });
   async function overzicht(id) {
     const s = (await meta(id)).find(x => x.naam.trim().toLowerCase() === 'overzicht'); if (!s) throw new Error('Het tabblad overzicht staat niet meer in je sheet.');
-    return { tab: s.naam, gid: s.gid, blokken: blokkenUit((await waarden(id, [A1(s.naam, 'C1:P')]))[0]) };
+    const v = (await waarden(id, [A1(s.naam, 'C1:P')]))[0]; return { gid: s.gid, blokken: blokkenUit(v), leeg: r => !(v[r - 1] || []).some(x => x !== '') };
   }
   async function info(jaar, id) {
     if (!id) return { jaar, tabs: [], url: '', cats: [...UIT, ...IN, '💰 spaarrekening'], status: [...METH, 'pending'], meth: METH, catTel: {}, wies: [] };
@@ -155,7 +157,7 @@ window.FinGoogle = (() => {
     const v = await waarden(id, [...rest.map(s => A1(s.naam, 'B1:K')), ...(ov ? [A1(ov.naam, 'C1:P')] : [])]), tabs = [], catTel = {}, wies = {}; let meth = null;
     rest.forEach((s, i) => {
       if (!kopRij(v[i])) return; const maand = M.indexOf(s.naam.toLowerCase()), { rijen, kop } = rijenUit(v[i]); tabs.push({ naam: s.naam, gid: s.gid, maand });
-      if (maand === 0) meth = v[i].slice(kop, kop + 9).map(r => tekst(r[8]).trim()).filter(x => x && x.toLowerCase() !== 'pending');
+      if (maand === 0) { const l = v[i].slice(kop, kop + 12).map(r => tekst(r[8]).trim()), a = l.findIndex(Boolean), b = l.indexOf('', a); meth = a < 0 ? null : l.slice(a, b < 0 ? undefined : b).filter(x => x.toLowerCase() !== 'pending'); }
       rijen.forEach(r => {
         if (r.start) return; if (r.cat) catTel[r.cat] = (catTel[r.cat] || 0) + 1;
         const w = r.wie.trim().toLowerCase(); if (!w) return; const o = wies[w];
@@ -181,46 +183,70 @@ window.FinGoogle = (() => {
     if (wat === 'beginbedrag') {
       if (!nu || !/spaar/i.test(nu.naam) || typeof b.bedrag !== 'number' || !isFinite(b.bedrag)) throw new Error('beginbedrag ongeldig');
       doe.push(cel(rij, 2, [{ f: `=SUM(E${rij}:P${rij})+(${cent(b.bedrag)})/100` }]));
-    } else if (wat === 'vastwis') { if (!nu) throw new Error('rij ongeldig'); doe.push(dim('deleteDimension', rij - 1)); }
+    } else if (wat === 'vastwis') { if (!nu) throw new Error('rij ongeldig'); doe.push(blok.rijen.length > 1 ? dim('deleteDimension', rij - 1) : cel(rij, 2, Array(14).fill(''))); }
     else {
       const naam = tekst(b.naam).slice(0, 100), m = b.m; if (!naam.trim() || !Array.isArray(m) || m.length !== 12 || m.some(n => n !== null && !Number.isFinite(n))) throw new Error('naam of bedragen ongeldig');
       const r = rij || (blok.rijen.length ? blok.rijen[blok.rijen.length - 1].rij : blok.rij) + 1;
-      if (!rij) doe.push(dim('insertDimension', r - 1), { repeatCell: { range: { sheetId: o.gid, startRowIndex: r - 1, endRowIndex: r, startColumnIndex: 2, endColumnIndex: 16 }, cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0.00' } } }, fields: 'userEnteredFormat' } });
+      // zoals het script: op de lege regel eronder als er daarna nog een vrij is, anders een regel ertussen
+      if (!rij && !(o.leeg(r) && o.leeg(r + 1))) doe.push(dim('insertDimension', r - 1), { repeatCell: { range: { sheetId: o.gid, startRowIndex: r - 1, endRowIndex: r, startColumnIndex: 2, endColumnIndex: 16 }, cell: { userEnteredFormat: { numberFormat: { type: 'NUMBER', pattern: '#,##0.00' } } }, fields: 'userEnteredFormat.numberFormat' } });
       doe.push(cel(r, 2, [{ f: `=SUM(E${r}:P${r})` }, naam, ...m.map(n => (n ? cent(n) / 100 : ''))]));
     }
     await wijzigSheet(id, doe); return overzicht(id);
   }
+  // een kopie van de sheet heeft soms enkel "jan": de maand waarin je iets ingeeft komt erbij als lege kopie van jan
+  async function maakMaand(id, jaar, naam) {
+    const i = M.indexOf(naam), alle = await meta(id, true), klaar = alle.find(s => s.naam.toLowerCase() === naam); if (klaar) return klaar;
+    const jan = alle.find(s => s.naam.toLowerCase() === 'jan'), ov = alle.find(s => s.naam.trim().toLowerCase() === 'overzicht'); if (i < 1 || !jan) throw new Error(`Het tabblad ${naam} staat niet in je sheet.`);
+    const [v] = await waarden(id, [A1(jan.naam, 'B1:K')]), { kop, rijen } = rijenUit(v), gid = 202700 + i + Math.floor(Math.random() * 1e6) * 100, zet1 = (sheetId, r, c, w) => ({ updateCells: { start: { sheetId, rowIndex: r - 1, columnIndex: c }, rows: w.map(rij => ({ values: rij.map(x => (x === '' ? {} : { userEnteredValue: typeof x === 'number' ? { numberValue: x } : { formulaValue: x } })) })), fields: 'userEnteredValue' } });
+    if (!kop) throw new Error('Het tabblad jan heeft geen kolom "datum" meer.');
+    const plaats = Math.max(...alle.map((s, k) => (M.indexOf(s.naam.toLowerCase()) >= 0 && M.indexOf(s.naam.toLowerCase()) < i ? k + 1 : 0)));
+    const doe = [{ duplicateSheet: { sourceSheetId: jan.gid, insertSheetIndex: plaats, newSheetId: gid, newSheetName: naam } }];
+    let eerste = true; rijen.forEach(r => { if (r.start) { doe.push(zet1(gid, r.rij, 1, [[eerste ? serie(jaar, i, 1) : `=B${rijen[0].rij}`]]), zet1(gid, r.rij, 3, [['']])); eerste = false; } else doe.push(zet1(gid, r.rij, 1, [Array(6).fill('')])); });
+    doe.push(zet1(gid, kop + 1, 11, Array(9).fill([''])));   // kolom L: wat je zelf natelde in jan
+    if (ov) {   // het overzicht leest de nieuwe maand met dezelfde formules als jan
+      const f = (await vraag(`${SHEETS}/${id}/values/${encodeURIComponent(A1(ov.naam, 'E1:E'))}?valueRenderOption=FORMULA`)).values || [];
+      f.forEach((c, r) => { const x = tekst(c[0]); if (x[0] === '=' && /\bjan!/i.test(x)) doe.push(zet1(ov.gid, r + 1, 4 + i, [[x.replace(/\bjan!/gi, naam + '!')]])); });
+    }
+    await wijzigSheet(id, doe); return (await meta(id, true)).find(s => s.naam === naam);
+  }
   // één wijziging tegelijk: anders kiezen twee uitgaven dezelfde lege rij
   let rijtje = Promise.resolve(); const omBeurten = f => { const p = rijtje.then(f, f); rijtje = p.catch(() => {}); return p; };
   async function doe(wat, jaar, p, b) {
-    const dit = new Date().getFullYear(), id = await bestand(jaar, jaar === dit || wat === 'nieuw');
+    const id = await bestand(jaar, wat === 'nieuw'), leeg = { rijen: [], saldo: [] };   // pas een nieuwe sheet als je iets ingeeft en er nog geen is
     if (wat === 'info') {
       if (id) { const f = await vraag(`${DRIVE}/${id}?fields=trashed`); if (f.trashed) throw Object.assign(new Error('weg'), { status: 404 }); }
       return info(jaar, id);
     }
+    if (!id && wat === 'tab' && jaar >= new Date().getFullYear()) return { tab: p.tab, ...leeg };
     if (!id) throw new Error(`Voor ${jaar} is er nog geen sheet.`);
-    if (wat === 'overzicht') return { ...(await overzicht(id)), jaar: String(jaar), url: url(id) };
-    if (['vast', 'vastwis', 'beginbedrag'].includes(wat)) return { ...(await omBeurten(() => overzichtZet(id, wat, b))), jaar: String(jaar), url: url(id) };
-    const naam = tekst(b ? b.tab : p.tab), s = (await meta(id)).find(x => x.naam === naam) || (await meta(id, true)).find(x => x.naam === naam); if (!s) throw new Error(`Het tabblad ${naam} staat niet in je sheet.`);
-    if (wat === 'tab') { const r = rijenUit((await waarden(id, [A1(naam, 'B1:K')]))[0]); return { tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo }; }
+    if (wat === 'overzicht') return { ...kaal(await overzicht(id)), jaar: String(jaar), url: url(id) };
+    if (['vast', 'vastwis', 'beginbedrag'].includes(wat)) return { ...kaal(await omBeurten(() => overzichtZet(id, wat, b))), jaar: String(jaar), url: url(id) };
+    const naam = tekst(b ? b.tab : p.tab), vind = l => l.find(x => x.naam === naam) || l.find(x => x.naam.toLowerCase() === naam);
+    let s = vind(await meta(id)) || vind(await meta(id, true));
+    if (!s && wat === 'tab' && M.includes(naam)) return { tab: naam, ...leeg };
+    if (!s && wat === 'nieuw' && M.includes(naam)) s = await omBeurten(() => maakMaand(id, jaar, naam));
+    if (!s) throw new Error(`Het tabblad ${naam} staat niet in je sheet.`);
+    if (wat === 'tab') { const r = rijenUit((await waarden(id, [A1(s.naam, 'B1:K')]))[0]); return { tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo }; }
     return omBeurten(async () => {
-      const v = (await waarden(id, [A1(naam, 'B1:H')]))[0], kop = kopRij(v), rij = +b.rij; if (!kop) throw new Error(`Het tabblad ${naam} heeft geen kolom "datum" meer.`);
+      const v = (await waarden(id, [A1(s.naam, 'B1:G')]))[0], kop = kopRij(v), rij = +b.rij; if (!kop) throw new Error(`Het tabblad ${naam} heeft geen kolom "datum" meer.`);
       if (wat === 'nieuw') {
-        const al = b.uid ? v.findIndex(r => r[6] === b.uid) : -1; if (al >= 0) return { ok: true, dubbel: true, rij: al + 1 };
-        let r = Math.max(kop, v.findLastIndex(r => tekst(r[0]) || tekst(r[1]) || tekst(r[2])) + 1) + 1;
-        await schrijfNieuw(id, s, r, [...rijVan(b), tekst(b.uid)]); return { ok: true, rij: r };
+        // al eens verstuurd zonder antwoord? dan staat ze misschien al op de rij van toen: niet dubbel zetten
+        const w = rijVan(b), k = 'fin-poging', oud = JSON.parse(lees(k) || 'null'), rij0 = oud && oud.uid === b.uid && v[oud.rij - 1];
+        if (rij0 && w.every((x, i) => (typeof x === 'number' ? cent(x) === cent(rij0[i]) : x === tekst(rij0[i])))) return { ok: true, dubbel: true, rij: oud.rij };
+        const r = Math.max(kop, v.findLastIndex(r => tekst(r[0]) || tekst(r[1]) || tekst(r[2])) + 1) + 1;
+        if (b.uid) zet(k, JSON.stringify({ uid: b.uid, rij: r })); await schrijfNieuw(id, s, r, w); return { ok: true, rij: r };
       }
       if (!(rij > kop)) throw new Error('rij ongeldig');
       const nu = v[rij - 1] || []; if (b.was && (tekst(nu[1]) !== tekst(b.was.wie) || cent(nu[2]) !== cent(b.was.bedrag))) throw new Error('veranderd');
-      if (wat === 'wijzig') await schrijf(id, A1(naam, `B${rij}:G${rij}`), rijVan(b));
-      else if (wat === 'wis') await wijzigSheet(id, [{ deleteRange: { range: { sheetId: s.gid, startRowIndex: rij - 1, endRowIndex: rij, startColumnIndex: 1, endColumnIndex: 8 }, shiftDimension: 'ROWS' } }]);
+      if (wat === 'wijzig') await schrijf(id, A1(s.naam, `B${rij}:G${rij}`), rijVan(b));
+      else if (wat === 'wis') await wijzigSheet(id, [{ deleteRange: { range: { sheetId: s.gid, startRowIndex: rij - 1, endRowIndex: rij, startColumnIndex: 1, endColumnIndex: 7 }, shiftDimension: 'ROWS' } }]);
       else throw new Error('onbekend');
       return { ok: true };
     });
   }
   async function schrijfNieuw(id, s, r, w) {
-    try { await schrijf(id, A1(s.naam, `B${r}:H${r}`), w); }
-    catch (e) { if (!/exceeds grid/i.test(e.message)) throw e; await wijzigSheet(id, [{ appendDimension: { sheetId: s.gid, dimension: 'ROWS', length: 200 } }]); await schrijf(id, A1(s.naam, `B${r}:H${r}`), w); }
+    try { await schrijf(id, A1(s.naam, `B${r}:G${r}`), w); }
+    catch (e) { if (!/exceeds grid/i.test(e.message)) throw e; await wijzigSheet(id, [{ appendDimension: { sheetId: s.gid, dimension: 'ROWS', length: 200 } }]); await schrijf(id, A1(s.naam, `B${r}:G${r}`), w); }
   }
   async function api(wat, p = {}, b = null) {
     const jaar = +String(p.jaar || new Date().getFullYear()).replace(/\D/g, '').slice(0, 4);
