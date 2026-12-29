@@ -202,13 +202,13 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .k .leeg button { min-height: 36px; padding: 0 2px; font: inherit; color: var(--accent); } .k .permaand .voeg { justify-self: start; margin: 0; }
 
 /* ingeven: een blad van onder op gsm, een venster op pc */
-:is(#dlg, #vdlg, #kdlg) { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
-:is(#dlg, #vdlg, #kdlg)[open] { display: flex; align-items: flex-end; justify-content: center; } :is(#dlg, #vdlg, #kdlg)::backdrop { background: var(--waas); opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; } :is(#dlg, #vdlg, #kdlg)[open]::backdrop { opacity: 1; }
-:is(#dlg, #vdlg, #kdlg) { transition: display .2s allow-discrete, overlay .2s allow-discrete; }
+:is(#dlg, #vdlg, #kdlg, #pdlg) { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
+:is(#dlg, #vdlg, #kdlg, #pdlg)[open] { display: flex; align-items: flex-end; justify-content: center; } :is(#dlg, #vdlg, #kdlg, #pdlg)::backdrop { background: var(--waas); opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; } :is(#dlg, #vdlg, #kdlg, #pdlg)[open]::backdrop { opacity: 1; }
+:is(#dlg, #vdlg, #kdlg, #pdlg) { transition: display .2s allow-discrete, overlay .2s allow-discrete; }
 .sheet { position: relative; width: min(480px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 16px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: var(--paper); box-shadow: var(--zweef); transform: translateY(100%); transition: transform .2s var(--uit); }
-:is(#dlg, #vdlg, #kdlg)[open] .sheet { transform: translateY(calc(var(--op-blok, 0px) * -1)); transition-duration: .34s; }
-@starting-style { :is(#dlg, #vdlg, #kdlg)[open] .sheet { transform: translateY(100%); } :is(#dlg, #vdlg, #kdlg)[open]::backdrop { opacity: 0; } }
-@media (min-width: 700px) { :is(#dlg, #vdlg, #kdlg)[open] { align-items: center; } .sheet { border-radius: var(--r-venster); padding: 22px; transform: translateY(24px); opacity: 0; transition: transform .2s var(--uit), opacity .16s; } :is(#dlg, #vdlg, #kdlg)[open] .sheet { opacity: 1; } @starting-style { :is(#dlg, #vdlg, #kdlg)[open] .sheet { transform: translateY(24px); opacity: 0; } } }
+:is(#dlg, #vdlg, #kdlg, #pdlg)[open] .sheet { transform: translateY(calc(var(--op-blok, 0px) * -1)); transition-duration: .34s; }
+@starting-style { :is(#dlg, #vdlg, #kdlg, #pdlg)[open] .sheet { transform: translateY(100%); } :is(#dlg, #vdlg, #kdlg, #pdlg)[open]::backdrop { opacity: 0; } }
+@media (min-width: 700px) { :is(#dlg, #vdlg, #kdlg, #pdlg)[open] { align-items: center; } .sheet { border-radius: var(--r-venster); padding: 22px; transform: translateY(24px); opacity: 0; transition: transform .2s var(--uit), opacity .16s; } :is(#dlg, #vdlg, #kdlg, #pdlg)[open] .sheet { opacity: 1; } @starting-style { :is(#dlg, #vdlg, #kdlg, #pdlg)[open] .sheet { transform: translateY(24px); opacity: 0; } } }
 .sheet > * { flex: none; }
 .sheet-h { display: flex; align-items: center; gap: 6px; margin-right: -8px; } .sheet-h .k-seg { flex: 1; }
 .amt { display: flex; align-items: center; justify-content: center; gap: 8px; height: 88px; padding: 0 16px; border-radius: 24px; background: var(--put); box-shadow: var(--in); font: 200 54px/1 var(--font-titel); letter-spacing: -.04em; cursor: text; outline: 1.5px solid transparent; outline-offset: 2px; transition: outline-color .2s; } .amt:is(:focus-within, :has(.cb-nu)) { outline-color: var(--accent); } .amt span { font-size: 30px; color: var(--mut); }
@@ -223,7 +223,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .acts { display: flex; gap: 12px; } .acts .hoofd { flex: 1; min-height: 50px; border-radius: 25px; } .k .acts #wis { color: var(--rood); }
 
 /* vaste kosten en het begin van je spaarrekening aanpassen */
-:is(#vdlg, #kdlg) h2 { flex: 1; font: 600 18px/1.3 var(--font-titel); padding-left: 4px; } #vdlg [hidden] { display: none; }
+:is(#vdlg, #kdlg, #pdlg) h2 { flex: 1; font: 600 18px/1.3 var(--font-titel); padding-left: 4px; } #vdlg [hidden] { display: none; }
 .vrij { display: flex; align-items: center; gap: 8px; } .vrij .k-veld { flex: 1; } .k .vrij .k-knop { padding: 0 14px; font-size: 15px; white-space: nowrap; }
 #vmaand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .k #vmaand input { padding-left: 16px; padding-right: 10px; } #vmaand .k-veld > span { left: 16px; }
 .tweeveld { display: flex; flex-direction: column; gap: 16px; } #vuitleg { margin: 0; padding: 0 4px; } #vsaldo { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; } #vsaldo b { font-weight: 600; font-variant-numeric: tabular-nums; } .k #vwis { color: var(--rood); }
@@ -234,13 +234,16 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 /* met Google: welke sheet de app gebruikt */
 #klijst { display: flex; flex-direction: column; gap: 4px; margin: 0 -8px; } .k #klijst .k-optie { min-height: 58px; padding-top: 8px; padding-bottom: 8px; white-space: normal; } #klijst .k-optie > span { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; } #klijst .k-klein { font-weight: 400; }
 
+/* pending uit de vorige maand: verhuizen of verwijderen */
+#pendmeer { width: 100%; margin-bottom: 18px; } #plijst { display: flex; flex-direction: column; } .prij { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 4px; } .prij + .prij { border-top: 1px solid var(--lijn); } .prij > span { overflow-wrap: anywhere; } .prij .a { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .prij .k-klein { grid-column: 1 / -1; } .prij > div { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 10px; } .prij .k-knop { flex: 1; } .prij .k-knop.weg { color: var(--rood); }
+
 /* slot */
 .gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
 .gate > * { width: min(320px, 100%); display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: stretch; } .gate svg { width: 28px; height: 28px; margin: 0 auto; color: var(--mut); } .gate p { color: var(--mut); } .gate .msg { color: var(--accent); min-height: 1.45em; font-size: 13px; } .gate a { color: var(--mut); font-size: 15px; font-weight: 500; min-height: 44px; display: grid; place-items: center; text-decoration: none; }
 .gate.pin { outline: none; } body:has(.gate) .k-dek { z-index: 101 !important; } body:has(.gate) .k-venster { z-index: 102; } .k .pslot svg { width: 36px; height: 36px; overflow: visible; transition: color .2s; } .pslot .beugel { transform-origin: 16px 11px; transition: transform .28s var(--veer); } .k .pslot.los svg { color: var(--accent); } .pslot.los .beugel { transform: translateY(-1.500px) rotate(26deg); } .pinbox > .k-knop { align-self: center; }
 .pdots { display: flex; gap: 14px; justify-content: center; height: 22px; align-items: center; } .pdots i { width: 14px; height: 14px; border-radius: 50%; background: var(--put); box-shadow: var(--in1); transition: background-color .15s; } .pdots i.on { background: var(--accent-vlak); box-shadow: none; }
 .ppad { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 58px; gap: 14px; } .k .ppad button { border-radius: 22px; background: var(--paper); box-shadow: var(--op); font: 400 24px var(--font-titel); display: grid; place-items: center; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit); } .k .ppad button:active { transform: scale(.95); box-shadow: var(--in); transition-duration: .05s; } .k .ppad .leeg { visibility: hidden; } .k .ppad .hulp { background: none; box-shadow: var(--plat); color: var(--mut); }
-@media (prefers-reduced-motion: reduce) { .k, .k *, .k *::before, .k *::after, #dlg::backdrop, #vdlg::backdrop, #kdlg::backdrop { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .k, .k *, .k *::before, .k *::after, #dlg::backdrop, #vdlg::backdrop, #kdlg::backdrop, #pdlg::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body class="k">
@@ -322,6 +325,15 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
     <button type="button" class="k-knop" id="vgeef" data-bij="naam">Bedrag ingeven</button>
     <div class="acts"><button type="button" class="k-knop stil" id="vwis">Verwijderen</button><button type="submit" class="k-knop hoofd" id="vbewaar">Bewaren</button></div>
   </form>
+</dialog>
+
+<dialog id="pdlg" aria-labelledby="ptitel">
+  <div class="sheet">
+    <div class="sheet-h"><h2 id="ptitel"></h2><button type="button" class="k-knop stil rond" id="psluit" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="k-klein" id="puitleg"></p>
+    <div id="plijst"></div>
+    <div class="acts"><button type="button" class="k-knop stil" id="plater">Later</button><button type="button" class="k-knop hoofd" id="palles">Alles verhuizen</button></div>
+  </div>
 </dialog>
 
 <dialog id="kdlg" aria-labelledby="ktitel">
@@ -718,6 +730,7 @@ async function kiesSheet(l = null, jaar = 0) {
 async function sheetTwijfel() {   // meer dan één sheet voor hetzelfde jaar en nog nooit gekozen: één keer vragen
   try { const G = await laadGoogle(), t = await G.twijfel(); if (t && !document.querySelector('dialog[open]')) kiesSheet(t.lijst, t.jaar); } catch {}
 }
+$('#psluit').onclick = $('#plater').onclick = () => $('#pdlg').close(); $('#pdlg').addEventListener('click', e => { if (e.target === $('#pdlg')) $('#pdlg').close(); }); $('#palles').onclick = () => { tik(); pendDoe(PEND.rijen.slice(), true); };
 function wisToestel() { try { Object.keys(localStorage).filter(k => k.startsWith('fin-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); }
 function afmelden() {
   const n = wachtrij().length, weg = wisToestel;
@@ -887,7 +900,49 @@ async function laadInfo(stil) {
 async function vooraf() {
   if (S.reis || !navigator.onLine) return;
   const m = S.maand === 0 ? 11 : S.maand - 1, j = S.maand === 0 ? S.jaar - 1 : S.jaar, tab = MAAND[m], key = `fin-tab-${j}-${tab}`;
-  try { const d = await api('tab', { jaar: j, tab }); ls.set(key, JSON.stringify(d)); } catch {}
+  try { const d = await api('tab', { jaar: j, tab }); ls.set(key, JSON.stringify(d)); pendVan(j, m, d); } catch {}
+}
+// wat in de vorige maand nog pending staat: verhuizen naar deze maand of verwijderen
+const PEND = { j: 0, m: 0, rijen: [], bezig: false }, isNuMaand = () => !S.reis && S.jaar === nu.getFullYear() && S.maand === nu.getMonth();
+const pendT = () => `${PEND.rijen.length} pending uit ${MAAND_L[PEND.m]}`;
+function pendRijen(d) { return (d.rijen || []).filter(r => !r.start && isPend(r) && typeof r.bedrag === 'number'); }
+function pendVan(j, m, d) {
+  if (j * 12 + m !== nu.getFullYear() * 12 + nu.getMonth() - 1) return;
+  Object.assign(PEND, { j, m, rijen: pendRijen(d) }); if (!PEND.rijen.length) return;
+  if (isNuMaand()) teken();
+  if (ls.get('fin-pend-gezien') !== `${j}-${m}` && isNuMaand() && $('#jaar').hidden && !document.querySelector('dialog[open]')) openPend();   // vanzelf: één keer per maand, daarna via de knop in de lijst
+}
+function openPend() { ls.set('fin-pend-gezien', `${PEND.j}-${PEND.m}`); tekenPend(); if (!$('#pdlg').open) $('#pdlg').showModal(); }
+function tekenPend() {
+  const naar = MAAND_L[nu.getMonth()], L = $('#plijst'); $('#ptitel').textContent = 'Nog pending uit ' + MAAND_L[PEND.m]; $('#puitleg').textContent = `Verhuis ze naar ${naar}, of verwijder wat niet doorgaat.`;
+  L.replaceChildren(...PEND.rijen.map(r => {
+    const e = el('div', 'prij'), k = el('div'), v = el('button', 'k-knop', 'Verhuizen'), w = el('button', 'k-knop weg', 'Verwijderen'); v.type = w.type = 'button';
+    e.append(el('span', null, r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag)), el('span', 'k-klein', [r.datum ? dagLabel(r.datum) : '', r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ')));
+    v.onclick = () => { tik(); pendDoe([r], true); }; w.onclick = () => venster(w, 'Verwijderen?', [r.wie || zonder(r.cat), bedragT(r.bedrag)].filter(Boolean).join(', ') + ' gaat ook uit je sheet.', [['Behouden'], ['Verwijderen', () => pendDoe([r], false), 'wis']]);
+    k.append(v, w); e.append(k); return e;
+  }));
+  $('#palles').hidden = PEND.rijen.length < 2; $('#palles').disabled = false;
+}
+async function pendDoe(lijst, mee) {
+  if (PEND.bezig) return; PEND.bezig = true; const { j, m } = PEND, tab = MAAND[m], naarJ = nu.getFullYear(), naar = MAAND[nu.getMonth()], K = [...$('#pdlg').querySelectorAll('#plijst button, #palles')]; K.forEach(b => { b.disabled = true; }); $('#puitleg').textContent = mee ? 'Verhuizen…' : 'Verwijderen…'; let n = 0, fout = '';
+  try {
+    if (!navigator.onLine) throw new Error('Je bent offline. Probeer het opnieuw met internet.');
+    if (wachtrij().length) { await verstuurWachtrij(); if (wachtrij().length) throw new Error('Er wacht nog een uitgave om te versturen. Probeer het zo opnieuw.'); }
+    // van onder naar boven, zodat de rijen erboven hun plaats houden
+    for (const r of lijst.slice().sort((a, b) => b.rij - a.rij)) {
+      const was = { wie: r.wie, bedrag: r.bedrag }, wie = JSON.stringify([j, tab, r.rij, r.datum, r.wie, r.bedrag, r.cat, r.notitie]);
+      if (mee) {   // eerst erbij, dan pas weg. Loopt het tussenin mis, dan onthoudt dit toestel dat, zodat ze er niet dubbel bij komt
+        let h = ls.json('fin-half', null); if (!h || h.wie !== wie) { h = { wie, uid: nieuwUid(), klaar: false }; ls.set('fin-half', JSON.stringify(h)); }
+        if (!h.klaar) { await api('nieuw', { jaar: naarJ }, { jaar: naarJ, tab: naar, datum: r.datum || vandaag(), wie: r.wie, bedrag: r.bedrag, status: r.status, cat: r.cat, notitie: r.notitie, uid: h.uid }); h.klaar = true; ls.set('fin-half', JSON.stringify(h)); }
+      }
+      await api('wis', { jaar: j }, { jaar: j, tab, rij: r.rij, was }); if (mee) localStorage.removeItem('fin-half'); n++;
+    }
+  } catch (e) { fout = e.message === 'veranderd' ? 'Er is intussen iets veranderd in je sheet. Vernieuwd.' : /fetch|network|Failed/i.test(e.message) ? 'Geen verbinding. Probeer het zo opnieuw.' : e.message; if (e.wacht) balk(e.message, !(window.FinGoogle && FinGoogle.token())); }
+  try { const d = await api('tab', { jaar: j, tab }); ls.set(`fin-tab-${j}-${tab}`, JSON.stringify(d)); PEND.rijen = pendRijen(d); } catch { if (!fout) PEND.rijen = PEND.rijen.filter(r => !lijst.includes(r)); }
+  PEND.bezig = false; tekenPend(); if (!PEND.rijen.length && $('#pdlg').open) $('#pdlg').close();
+  const vreemd = mee && !fout && S.info && S.jaar === naarJ && j !== naarJ && [...new Set(lijst.map(r => r.cat))].filter(c => c && !(S.info.cats || []).includes(c));
+  toast(fout || (vreemd && vreemd.length ? `Verhuisd. ${vreemd.map(zonder).join(', ')} staat nog niet bij je categorieën van ${naarJ}.` : `${n === 1 ? lijst[0].wie || 'Uitgave' : n + ' uitgaven'} ${mee ? 'verhuisd naar ' + MAAND_L[nu.getMonth()] : 'verwijderd'}`), fout || (vreemd && vreemd.length) ? 5000 : 2600);
+  if (n || !fout) laadTab(); if (n && !$('#jaar').hidden) laadJaar();
 }
 async function laadTab() {
   const key = tabKey(), c = ls.json(key, null);
@@ -1034,6 +1089,7 @@ function teken() {
   }
   const som = l => bedragT(l.reduce((s, r) => s + (r.bedrag || 0), 0));
   const nieuwsteEerst = l => l.map((r, i) => [r, i]).sort((a, b) => (b[0].datum || '').localeCompare(a[0].datum || '') || b[1] - a[1]).map(x => x[0]);
+  if (isNuMaand() && PEND.rijen.length && !S.catSel) { const b = el('button', 'k-knop', pendT()); b.id = 'pendmeer'; b.type = 'button'; b.onclick = () => { tik(); openPend(); }; L.append(b); }
   const vd = vandaag(), dezeMaand = !S.reis && S.jaar === nu.getFullYear() && S.maand === nu.getMonth();
   const pend = toon.filter(isPend), rest = toon.filter(r => !isPend(r));
   const vandaagL = nieuwsteEerst(rest.filter(r => r.datum === vd));
@@ -1591,7 +1647,7 @@ document.addEventListener('keydown', e => { if (e.key === 'n' && !document.query
   laadInfo(); laadTab();
   verstuurWachtrij();
   if (metGoogle()) setTimeout(sheetTwijfel, 1200);
-  setTimeout(vooraf, 4000);
+  setTimeout(vooraf, 2500);
   if (c || new URLSearchParams(location.search).has('nieuw')) openForm(null);   // of je was nog iets aan het ingeven
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
