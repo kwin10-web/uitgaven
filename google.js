@@ -55,12 +55,15 @@ window.FinGoogle = (() => {
   const wijzigSheet = (id, requests) => vraag(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests });
 
   /* ---- de sheet van een jaar: opzoeken of leeg aanmaken ---- */
+  const vanJaar = (n, j) => /uitgaven/i.test(n) && new RegExp(`(^|\\D)${j || '20\\d\\d'}(\\D|$)`).test(n);   // "uitgaven (2027)", "Kopie van uitgaven (2027)", "Dorien Uitgaven 2027"
   const naamVan = j => `uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, bezig = {}, META = {};
   async function zoek(j) {
     if (lees(sleutel(j))) return lees(sleutel(j));
     // enkel wat van jou is: een sheet die iemand met je deelt, blijft ongemoeid
-    const q = "trashed = false and 'me' in owners and mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'", re = new RegExp(`uitgaven\\s*\\(${j}\\)`, 'i');
-    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name)`)).files.filter(f => re.test(f.name)), f = l.find(f => f.name.trim().toLowerCase() === naamVan(j)) || l[0];
+    const q = "trashed = false and 'me' in owners and mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'";
+    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name)`)).files.filter(f => vanJaar(f.name, j));
+    const eerst = f => (f.name.trim().toLowerCase() === naamVan(j) ? 0 : 1); let f = null;
+    for (const x of l.sort((a, b) => eerst(a) - eerst(b)).slice(0, 6)) if ((await meta(x.id)).some(s => M.includes(s.naam.toLowerCase()))) { f = x; break; }   // enkel een sheet met maandtabbladen
     if (f) zet(sleutel(j), f.id); return f ? f.id : '';
   }
   // al je uitgavensheets samen in de map "Uitgaven". Enkel wat los in Mijn Drive staat: wat je zelf ergens in een map zette, blijft daar.
@@ -70,7 +73,7 @@ window.FinGoogle = (() => {
     try {
       const zoekQ = (q, velden) => vraag(`${DRIVE}?q=${encodeURIComponent("trashed = false and 'me' in owners and " + q)}&orderBy=createdTime&pageSize=200&fields=files(${velden})`).then(d => d.files);
       const [wortel, sheets] = await Promise.all([vraag(`${DRIVE}/root?fields=id`), zoekQ("mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'", 'id,name,parents')]);
-      const los = sheets.filter(f => /uitgaven\s*\(\d{4}\)/i.test(f.name) && (f.parents || []).includes(wortel.id)); if (!los.length) return;
+      const los = sheets.filter(f => vanJaar(f.name) && (f.parents || []).includes(wortel.id)); if (!los.length) return;
       const MAP = 'application/vnd.google-apps.folder', er = (await zoekQ(`mimeType = '${MAP}' and name = 'Uitgaven'`, 'id'))[0], map = er || await vraag(`${DRIVE}?fields=id`, 'POST', { name: 'Uitgaven', mimeType: MAP });
       for (const f of los) await vraag(`${DRIVE}/${f.id}?addParents=${map.id}&removeParents=${wortel.id}&fields=id`, 'PATCH', {});
     } catch { gebundeld = false; }   // enkel orde in je Drive: de app werkt ook zonder, volgende keer opnieuw
@@ -80,7 +83,9 @@ window.FinGoogle = (() => {
     const id = await zoek(j); if (id || !maak) return id;
     let vorig = null; const v = await zoek(j - 1);
     if (v) { const [ov, me] = await waarden(v, [A1('overzicht', 'C1:P'), A1('jan', 'J6:J11')]); vorig = { blokken: blokkenUit(ov), meth: me.map(r => String(r[0] || '').trim()).filter(Boolean) }; }
-    const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', sjabloon(j, vorig)); zet(sleutel(j), d.spreadsheetId); gebundeld = false; setTimeout(bundel, 1500);
+    const leeg = sjabloon(j, vorig);
+    if (v) { const n = (await vraag(`${DRIVE}/${v}?fields=name`)).name.replace(/^(kopie van|copy of)\s+/i, ''); if (vanJaar(n, j - 1)) leeg.properties.title = n.replace(String(j - 1), j); }   // zelfde naam als vorig jaar
+    const d = await vraag(SHEETS + '?fields=spreadsheetId', 'POST', leeg); zet(sleutel(j), d.spreadsheetId); gebundeld = false; setTimeout(bundel, 1500);
     return d.spreadsheetId;
   })().finally(() => { delete bezig[j + !!maak]; }));
   async function meta(id, vers) {
