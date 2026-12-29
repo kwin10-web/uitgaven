@@ -56,15 +56,36 @@ window.FinGoogle = (() => {
 
   /* ---- de sheet van een jaar: opzoeken of leeg aanmaken ---- */
   const vanJaar = (n, j) => /uitgaven/i.test(n) && new RegExp(`(^|\\D)${j || '20\\d\\d'}(\\D|$)`).test(n);   // "uitgaven (2027)", "Kopie van uitgaven (2027)", "Dorien Uitgaven 2027"
-  const naamVan = j => `uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, bezig = {}, META = {};
+  const naamVan = j => `uitgaven (${j})`, sleutel = j => 'fin-gsheet-' + j, keuze = j => 'fin-gkeuze-' + j, SHEET = 'application/vnd.google-apps.spreadsheet', bezig = {}, META = {};
   async function zoek(j) {
     if (lees(sleutel(j))) return lees(sleutel(j));
     // enkel wat van jou is: een sheet die iemand met je deelt, blijft ongemoeid
-    const q = "trashed = false and 'me' in owners and mimeType = 'application/vnd.google-apps.spreadsheet' and name contains 'uitgaven'";
-    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name)`)).files.filter(f => vanJaar(f.name, j));
-    const eerst = f => (f.name.trim().toLowerCase() === naamVan(j) ? 0 : 1); let f = null;
+    const q = `trashed = false and mimeType = '${SHEET}' and (('me' in owners and name contains 'uitgaven') or appProperties has { key='uitgavenJaar' and value='${j}' })`;
+    const gekozen = f => (f.appProperties && f.appProperties.uitgavenJaar === String(j) ? +f.appProperties.uitgavenGekozen || 1 : 0);   // op een ander toestel gekozen: die gaat voor
+    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(q)}&orderBy=modifiedTime desc&pageSize=200&fields=files(id,name,appProperties)`)).files.filter(f => gekozen(f) || vanJaar(f.name, j));
+    const eerst = f => (gekozen(f) ? -gekozen(f) : f.name.trim().toLowerCase() === naamVan(j) ? 0 : 1); let f = null;
     for (const x of l.sort((a, b) => eerst(a) - eerst(b)).slice(0, 6)) if ((await meta(x.id)).some(s => M.includes(s.naam.toLowerCase()))) { f = x; break; }   // enkel een sheet met maandtabbladen
-    if (f) zet(sleutel(j), f.id); return f ? f.id : '';
+    if (f) { zet(sleutel(j), f.id); if (gekozen(f)) zet(keuze(j), '1'); } return f ? f.id : '';
+  }
+  const heeftMaanden = async id => (await meta(id, true)).some(s => M.includes(s.naam.toLowerCase()));
+  // de sheets waaruit je kan kiezen, ook die iemand met je deelt en die je mag bewerken
+  async function lijst(alle) {
+    const l = (await vraag(`${DRIVE}?q=${encodeURIComponent(`trashed = false and mimeType = '${SHEET}'` + (alle ? '' : " and name contains 'uitgaven'"))}&orderBy=modifiedTime desc&pageSize=100&fields=files(id,name,modifiedTime,ownedByMe,owners(displayName),capabilities(canEdit))`)).files;
+    const nu = Object.keys(localStorage).filter(k => /^fin-gsheet-\d{4}$/.test(k)).map(k => [k.slice(-4), lees(k)]);
+    return l.filter(f => !f.capabilities || f.capabilities.canEdit !== false).map(f => ({ id: f.id, naam: f.name, gewijzigd: f.modifiedTime, vanMij: f.ownedByMe !== false, eigenaar: ((f.owners || [])[0] || {}).displayName || '', jaar: +(/(?:^|\D)(20\d\d)(?!\d)/.exec(f.name) || [])[1] || 0, voor: nu.filter(x => x[1] === f.id).map(x => x[0]) }));
+  }
+  async function koppel(j, id) {
+    if (!await heeftMaanden(id)) throw new Error('In die sheet staan geen maanden (jan, feb, ...). Kies een andere.');
+    zet(sleutel(j), id); zet(keuze(j), '1'); gebundeld = false;
+    vraag(`${DRIVE}/${id}?fields=id`, 'PATCH', { appProperties: { uitgavenJaar: String(j), uitgavenGekozen: String(Date.now()) } }).catch(() => {});   // zodat je andere toestellen dezelfde nemen
+  }
+  async function twijfel() {
+    const l = await lijst(), dit = new Date().getFullYear();
+    for (const j of [dit, dit + 1]) {
+      if (lees(keuze(j))) continue; const k = []; for (const f of l.filter(f => vanJaar(f.naam, j)).slice(0, 6)) if (await heeftMaanden(f.id).catch(() => false)) k.push(f);
+      if (k.length > 1) return { jaar: j, lijst: k };
+    }
+    return null;
   }
   // al je uitgavensheets samen in de map "Uitgaven". Enkel wat los in Mijn Drive staat: wat je zelf ergens in een map zette, blijft daar.
   let gebundeld = false;
@@ -319,5 +340,5 @@ window.FinGoogle = (() => {
       zet(sleutel(jaar), null); return doe(wat, jaar, p, b);
     }
   }
-  return { laad, login, bewaarToken, token, api, sjabloon };
+  return { laad, login, bewaarToken, token, api, sjabloon, lijst, koppel, twijfel, houd: j => zet(keuze(j), '1') };
 })();
