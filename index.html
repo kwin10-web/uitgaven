@@ -318,6 +318,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
     <p class="k-klein" id="vuitleg" data-bij="naam"></p>
     <div class="tweeveld" data-bij="tel"><label class="k-veld" id="vstartv"><input id="vstart" inputmode="decimal" placeholder=" "><span>Resterend bedrag</span></label><label class="k-veld" id="vteldv"><input id="vteld" inputmode="decimal" placeholder=" "><span>Zelf nageteld</span></label></div>
     <div id="vsaldo" data-bij="vast begin tel"><span></span><b></b></div>
+    <button type="button" class="k-knop" id="vgelijk" hidden>Verschil verhelpen</button>
     <button type="button" class="k-knop" id="vgeef" data-bij="naam">Bedrag ingeven</button>
     <div class="acts"><button type="button" class="k-knop stil" id="vwis">Verwijderen</button><button type="submit" class="k-knop hoofd" id="vbewaar">Bewaren</button></div>
   </form>
@@ -367,6 +368,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 #toets button { border-radius: 22px; background: var(--paper); box-shadow: var(--op); font-size: 27px; transition: transform .08s, box-shadow .08s, opacity .15s; }
 #toets button.hulp { background: var(--put); font-size: 20px; color: var(--soft); font-weight: 500; }
 #toets button.klaar { grid-row: span 2; background: var(--ink); color: var(--paper); font-size: 17px; font-weight: 600; }
+#toets button.klaar.kort { grid-row: auto; }
 #toets button:active, #snel button:active { transform: scale(.96); box-shadow: var(--in); }
 #toets button.klaar:active { box-shadow: none; }
 #toets button.hulp.aan { color: var(--rood); box-shadow: var(--in); }
@@ -389,7 +391,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     const l = x.closest('label'), t = x.dataset.naam || x.getAttribute('aria-label') || (l && l.querySelector('span') && l.querySelector('span').textContent) || (/\p{L}/u.test(x.placeholder || '') ? x.placeholder : '');
     return (t || { geld: 'Bedrag', uur: 'Uur', getal: 'Aantal' }[F.s]).trim();
   };
-  const som = t => Math.round(t.split('+').reduce((a, x) => a + (parseFloat(x.replace(',', '.')) || 0), 0) * 100) / 100;
+  const som = t => Math.round((t.match(/[+-]?[^+-]+/g) || []).reduce((a, x) => a + (parseFloat(x.replace(',', '.')) || 0), 0) * 100) / 100, laatst = t => t.split(/[+-]/).pop(), rekent = t => /.[+-]/.test(t);   // een min vooraan is een negatief bedrag, verderop trekt hij af
   const geld = n => n.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const getal = () => parseFloat(String(F.x.value).replace(',', '.'));
   const min = v => { const m = /^(\d\d):(\d\d)/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; };
@@ -406,11 +408,11 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   function mag(c) {
     const t = vers ? '' : tekst;
     if (F.s === 'uur') return t.length === 1 ? t[0] !== '2' || c <= '3' : t.length === 2 ? c <= '5' : true;
-    if (F.s === 'geld') { const d = t.split('+').pop(); return !/,\d\d$/.test(d) && d.replace(',', '').length < 7; }
+    if (F.s === 'geld') { const d = laatst(t); return !/,\d\d$/.test(d) && d.replace(',', '').length < 7; }
     return (t + c).length <= String(hoogst()).length && +(t + c) <= hoogst();
   }
   function schrijf() {
-    if (F.s === 'geld') zet(!tekst ? '' : tekst.includes('+') ? String(som(tekst)).replace('.', F.x.type === 'number' ? '.' : ',') : F.x.type === 'number' ? tekst.replace(/,$/, '').replace(',', '.') : tekst);
+    if (F.s === 'geld') zet(!tekst || tekst === '-' ? '' : rekent(tekst) ? String(som(tekst)).replace('.', F.x.type === 'number' ? '.' : ',') : F.x.type === 'number' ? tekst.replace(/,$/, '').replace(',', '.') : tekst);
     else if (F.s === 'getal') zet(tekst);
     else zet(tekst ? twee(tekst.slice(0, 2)) + ':' + tekst.slice(2).padEnd(2, '0') : '');
     teken();
@@ -427,11 +429,15 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   function stap(n) { const v = getal(); vast(String(Math.min(hoogst(), Math.max(laagst(), (isFinite(v) ? v : 0) + n)))); }
   function vast(w) { zet(w); tekst = ''; vers = true; teken(); }
   function wis(alles) { clearTimeout(wacht); tekst = alles || vers ? '' : tekst.slice(0, -1); vers = false; schrijf(); }
-  function komma() { if (vers) { tekst = ''; vers = false; } const d = tekst.split('+').pop(); if (!d.includes(',')) tekst += (d ? '' : '0') + ','; schrijf(); }
-  function plus() { if (vers) { const n = getal(); tekst = isFinite(n) ? String(n).replace('.', ',') : ''; vers = false; } if (tekst && !tekst.endsWith('+')) tekst = tekst.replace(/,$/, '') + '+'; schrijf(); }
+  function komma() { if (vers) { tekst = ''; vers = false; } const d = laatst(tekst); if (!d.includes(',')) tekst += (d ? '' : '0') + ','; schrijf(); }
+  function reken(t) {
+    if (vers) { const n = getal(); tekst = n ? String(n).replace('.', ',') : ''; vers = false; }
+    tekst = tekst.replace(/[,+-]$/, ''); if (tekst || t === '-') tekst += t; schrijf();
+  }
+  const plus = () => reken('+'), minus = () => reken('-');
 
   const KNOP = {
-    geld: { b: ['+', 'Erbij tellen', plus], x: [',', 'Komma', komma], y: ['00', 'Dubbel nul', () => { cijfer('0'); cijfer('0'); }] },
+    geld: { b: ['+', 'Erbij tellen', plus], m: ['−', 'Aftrekken of negatief bedrag', minus], x: [',', 'Komma', komma], y: ['00', 'Dubbel nul', () => { cijfer('0'); cijfer('0'); }] },
     uur: { b: ['nu', 'Het uur van nu', () => { const d = new Date(); vast(twee(d.getHours()) + ':' + twee(d.getMinutes())); }], x: [':00', 'Op het uur', () => minuten('00')], y: [':30', 'Half', () => minuten('30')] },
     getal: { b: ['wis', 'Leegmaken', () => wis(true)], x: ['−', 'Eén minder', () => stap(-1)], y: ['+', 'Eén meer', () => stap(1)] }
   };
@@ -441,14 +447,14 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   function teken() {
     const g = R.getElementById('groot'), kop = R.getElementById('kop').children, w = F.x.value, caret = '<s></s>';
     kop[0].textContent = F.naam;
-    const reken = F.s === 'geld' && !vers && tekst.includes('+');
+    const reken = F.s === 'geld' && !vers && rekent(tekst);
     let h, n = 0, d = F.x._duurNu ? F.x._duurNu() : 0;
-    kop[1].textContent = reken ? tekst.replace(/\+/g, ' + ') : d > 0 && d < 1440 ? duurT(d) : F.x._hint || '';
+    kop[1].textContent = reken ? tekst.replace(/(.)([+-])/g, (_, a, t) => a + (t === '+' ? ' + ' : ' − ')).replace(/^-/, '−') : d > 0 && d < 1440 ? duurT(d) : F.x._hint || '';
     if (F.s === 'uur') {
       if (vers && w) h = '<span>' + w.slice(0, 2) + '<u>u</u>' + w.slice(3, 5) + '</span>';
       else { const p = vers ? 0 : tekst.length; h = [0, 1, 2, 3].map(i => (i === 2 ? '<u>u</u>' : '') + (i === p ? caret : '') + (i < p ? tekst[i] : '<i>0</i>')).join('') + (p === 4 ? caret : ''); }
     } else if (F.s === 'geld') {
-      const v = getal(), t = (vers || reken) && isFinite(v) ? geld(v) : tekst ? Number(tekst.split(',')[0] || 0).toLocaleString('nl-BE') + (tekst.includes(',') ? ',' + tekst.split(',')[1] : '') : '';
+      const v = getal(), q = tekst.replace('-', ''), t = (vers || reken) && isFinite(v) ? geld(v).replace('-', '−') : tekst ? (tekst[0] === '-' ? '−' : '') + (q ? Number(q.split(',')[0] || 0).toLocaleString('nl-BE') : '') + (q.includes(',') ? ',' + q.split(',')[1] : '') : '';
       h = '<em>€</em>' + (vers && t ? '<span>' + t + '</span>' : (t || '<i>0</i>') + caret); n = t.length + 1;
     } else { const t = vers ? w.replace(/\D/g, '') : tekst; h = vers && t ? '<span>' + t + '</span>' : (t || '<i>0</i>') + caret; n = t.length; }
     if (F.x._eenheid) { h += `<em class="na">${F.x._eenheid}</em>`; R.querySelectorAll('[data-k=x],[data-k=y]').forEach(q => q.classList.toggle('aan', q.textContent === F.x._eenheid)); }
@@ -458,7 +464,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
   const snel = () => (F.x._snel ? F.x._snel.map(([t, w, u]) => [t, () => { eenheid(u); vast(w); }]) : F.x._duur ? DUUR.map(([t, m]) => [t, () => { F.x._duur(m); tekst = ''; vers = true; F.was = F.x.value; teken(); }]) : (F.x.dataset.snel || '').split(',').filter(Boolean).map(n => [n, () => vast(n)]));
   function bouw() {
     const K = knop(), c = n => `<button data-c="${n}">${n}</button>`, h = q => `<button class="hulp" data-k="${q}" aria-label="${K[q][1]}">${K[q][0]}</button>`;
-    R.getElementById('toets').innerHTML = c(1) + c(2) + c(3) + `<button class="hulp" data-k="wis" aria-label="Laatste cijfer wissen">${WIS}</button>` + c(4) + c(5) + c(6) + h('b') + c(7) + c(8) + c(9) + `<button class="klaar" data-k="klaar">${F.x._dan ? 'Verder' : 'Klaar'}</button>` + h('x') + c(0) + h('y');
+    R.getElementById('toets').innerHTML = c(1) + c(2) + c(3) + `<button class="hulp" data-k="wis" aria-label="Laatste cijfer wissen">${WIS}</button>` + c(4) + c(5) + c(6) + h('b') + c(7) + c(8) + c(9) + (K.m ? h('m') + h('x') + c(0) + h('y') : '') + `<button class="klaar${K.m ? ' kort' : ''}" data-k="klaar">${F.x._dan ? 'Verder' : 'Klaar'}</button>` + (K.m ? '' : h('x') + c(0) + h('y'));
     F.snel = snel(); const s = R.getElementById('snel'); s.replaceChildren();
     for (const [t, f] of F.snel) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { tik(); f(); }; s.append(b); }
   }
@@ -534,7 +540,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
     if (!F || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if (/^\d$/.test(k)) cijfer(k); else if (k === 'Backspace') wis(); else if (k === 'Escape') dicht(); else if (k === 'Enter') klaar();
-    else if (F.s === 'geld' && (k === ',' || k === '.')) komma(); else if (F.s === 'geld' && k === '+') plus(); else return;
+    else if (F.s === 'geld' && (k === ',' || k === '.')) komma(); else if (F.s === 'geld' && (k === '+' || k === '-')) reken(k); else return;
     e.preventDefault(); e.stopPropagation();
   }, true);
   return { open, dicht };
@@ -952,7 +958,7 @@ function tekenOverzicht(echt) {
   const K = $('#kaarten'); K.replaceChildren();
   const saldo = (S.tab && S.tab.saldo) || [], kan = !!(S.tab && S.tab.teller), startVan = k => (S.tab && S.tab.rijen || []).find(r => r.start && String(r.status).toLowerCase() === k);
   // vul: het resterend bedrag van die maand is nog niet ingegeven (en je sheet rekent het niet zelf uit)
-  const toon = ['pending', ...meth().filter(k => k !== 'tankkaart')].map(k => { const s = saldo.find(s => String(s.naam).toLowerCase() === k), st = startVan(k), vul = kan && !!st && !st.f && typeof st.bedrag !== 'number'; return { naam: s ? s.naam : methNaam(k), bedrag: null, ...s, st, vul }; }).filter(s => s.vul || typeof s.bedrag === 'number');
+  const toon = ['pending', ...meth().filter(k => k !== 'tankkaart')].map(k => { const s = saldo.find(s => String(s.naam).toLowerCase() === k), st = startVan(k), vul = kan && !!st && !st.f && typeof st.bedrag !== 'number'; const x = !s && vul && (S.tab.tellers || []).find(x => String(x.naam).toLowerCase() === k); return { naam: s ? s.naam : methNaam(k), bedrag: null, ...(x ? { rij: x.rij, teld: x.teld, som: x.bedrag } : s), st, vul }; }).filter(s => s.vul || typeof s.bedrag === 'number');
   const max = Math.max(1, ...toon.map(s => Math.abs(s.bedrag || 0)));
   toon.forEach(s => {
     const baan = el('span', 'goot'), i = el('i', 'm-' + String(s.naam).toLowerCase()); i.style.width = Math.abs(s.bedrag || 0) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
@@ -1422,7 +1428,7 @@ const vVelden = [], vStand = () => JSON.stringify([$('#vnaam').value, $('#vbegin
 MAAND.forEach((m, i) => { const l = el('label', 'k-veld'), x = el('input'); x.inputMode = 'decimal'; x.placeholder = ' '; x.dataset.naam = MAAND_L[i]; x.oninput = vTotaal; vVelden.push(x); l.append(x, el('span', null, m)); $('#vmaand').append(l); });
 function openV(soort, r, titel) {
   tik(); Object.assign(V, { soort, r, jaar: J.jaar, bezig: false }); $('#vtitel').textContent = titel;
-  $('#vfrm').querySelectorAll('[data-bij]').forEach(e => { e.hidden = !e.dataset.bij.split(' ').includes(soort); }); $('#vwis').hidden = !(r && (soort === 'vast' || (soort === 'naam' && !r.m.some(Boolean))));
+  $('#vfrm').querySelectorAll('[data-bij]').forEach(e => { e.hidden = !e.dataset.bij.split(' ').includes(soort); }); $('#vgelijk').hidden = true; $('#vwis').hidden = !(r && (soort === 'vast' || (soort === 'naam' && !r.m.some(Boolean))));
 }
 function toonV(focus) { vTotaal(); V.stand = vStand(); $('#vdlg').showModal(); $('#vfrm').scrollTop = 0; if (focus && !matchMedia('(pointer: coarse)').matches) setTimeout(() => focus.focus(), 60); }
 function openVast(r, maand) {
@@ -1475,13 +1481,17 @@ const vLees = x => (x.value.trim() ? parseBedrag(x.value) : 0);
 function vTotaal() {
   const [a, b] = $('#vsaldo').children;
   if (V.soort === 'tel') {   // het saldo zoals het in je sheet komt te staan, en daarnaast wat je natelde
-    const s = V.r, st = s.st, vast = !st || st.f, komt = (s.bedrag || 0) + (vast ? 0 : vLees($('#vstart')) - (st.bedrag || 0)), t = $('#vteld').value.trim(), v = t ? Math.round((vLees($('#vteld')) - komt) * 100) / 100 : komt;
-    a.textContent = t ? 'Verschil met je sheet' : 'In je sheet'; b.textContent = isFinite(v) ? eur(v) : '–'; return;
+    const s = V.r, st = s.st, vast = !st || st.f, komt = (s.bedrag ?? s.som ?? 0) + (vast ? 0 : vLees($('#vstart')) - (st.bedrag || 0)), t = $('#vteld').value.trim(), v = t ? Math.round((vLees($('#vteld')) - komt) * 100) / 100 : komt;
+    a.textContent = t ? 'Verschil met je sheet' : 'In je sheet'; b.textContent = isFinite(v) ? eur(v) : '–';
+    V.verschil = t && !vast && isFinite(v) ? v : 0; $('#vgelijk').hidden = !V.verschil; return;
   }
   const n = V.soort === 'begin' ? vLees($('#vbegin')) + somR(V.r.m) : somR(vVelden.map(vLees));
   a.textContent = V.soort === 'begin' ? 'Dan staat er nu op' : `Totaal ${V.jaar}`; b.textContent = isFinite(n) ? eur(n) : '–';
 }
 $('#vbegin').oninput = $('#vstart').oninput = $('#vteld').oninput = vTotaal;
+$('#vgelijk').onclick = () => {   // het resterend bedrag schuift op met het verschil, zodat de sheet uitkomt op wat je natelde; bewaren doe je zelf
+  const n = Math.round((vLees($('#vstart')) + V.verschil) * 100) / 100; tik(); $('#vstart').value = (n < 0 ? '-' : '') + Math.abs(n).toFixed(2).replace('.', ','); vTotaal(); $('#vbewaar').focus();
+};
 const dichtV = () => { if ($('#vdlg').open) $('#vdlg').close(); };
 function vWeg() {   // wegklikken: niets veranderen, maar wat je typte kan je terughalen
   const anders = vStand() !== V.stand; dichtV(); if (anders) toast('Niet bewaard', 6000, 'Verder ingeven', () => { if (!document.querySelector('dialog[open]')) $('#vdlg').showModal(); });

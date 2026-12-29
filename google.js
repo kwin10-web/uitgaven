@@ -265,7 +265,7 @@ window.FinGoogle = (() => {
     const [[v], f] = await Promise.all([waarden(id, [A1(s.naam, 'B1:L')]), formules(id, A1(s.naam, 'D1:D27'))]), r = rijenUit(v);
     r.rijen.forEach(x => { if (x.start && tekst((f[x.rij - 1] || [])[0])[0] === '=') x.f = true; }); return r;
   }
-  const alsTab = (naam, s, r) => ({ tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo, teller: true });
+  const alsTab = (naam, s, r) => ({ tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo, tellers: r.alle, teller: true });
   async function tellerZet(id, s, b) {
     const t = await leesTab(id, s), k = tekst(b.naam).toLowerCase(), was = b.was || {}, c = n => (typeof n === 'number' ? cent(n) : null), doe = [];
     const st = t.rijen.find(r => r.start && r.status.toLowerCase() === k), x = t.alle.find(x => x.naam.toLowerCase() === k); if (st && st.f && 'start' in b) throw new Error('Dat bedrag rekent je sheet zelf uit.');
