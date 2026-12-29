@@ -50,6 +50,7 @@ window.FinGoogle = (() => {
   }
   const A1 = (tab, r) => `'${String(tab).replace(/'/g, "''")}'!${r}`;
   const waarden = async (id, ranges) => (await vraag(`${SHEETS}/${id}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&` + ranges.map(r => 'ranges=' + encodeURIComponent(r)).join('&'))).valueRanges.map(v => v.values || []);
+  const formules = async (id, range) => (await vraag(`${SHEETS}/${id}/values/${encodeURIComponent(range)}?valueRenderOption=FORMULA`)).values || [];
   const schrijf = (id, range, rij) => vraag(`${SHEETS}/${id}/values/${encodeURIComponent(range)}?valueInputOption=RAW`, 'PUT', { values: [rij] });   // RAW: tekst wordt nooit een formule
   const wijzigSheet = (id, requests) => vraag(`${SHEETS}/${id}:batchUpdate`, 'POST', { requests });
 
@@ -135,8 +136,8 @@ window.FinGoogle = (() => {
   const getal = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : null), tekst = x => String(x == null ? '' : x), cent = n => Math.round((+n || 0) * 100);
   const datum = d => (typeof d === 'number' ? new Date(Math.round((d - 25569) * 864e5)).toISOString().slice(0, 10) : tekst(d));
   const kopRij = v => v.slice(0, 15).findIndex(r => tekst(r[0]).trim().toLowerCase() === 'datum') + 1;
-  function rijenUit(v) {   // v: kolommen B tot K
-    const kop = kopRij(v), rijen = [], saldo = []; if (!kop) return { kop, rijen, saldo };
+  function rijenUit(v) {   // v: kolommen B tot K, of tot L (wat je zelf natelde)
+    const kop = kopRij(v), rijen = [], saldo = [], alle = []; if (!kop) return { kop, rijen, saldo, alle };
     const heeft = {};
     for (let i = kop; i < v.length; i++) {
       const r = v[i]; if (!tekst(r[0]) && !tekst(r[1]) && !tekst(r[2])) continue;
@@ -144,10 +145,11 @@ window.FinGoogle = (() => {
       rijen.push({ rij: i + 1, datum: datum(r[0]), wie: tekst(r[1]), bedrag: getal(r[2]), status: tekst(r[3]), cat: tekst(r[4]), notitie: tekst(r[5]), start });
     }
     for (let i = kop; i < Math.min(v.length, kop + 12); i++) {   // een saldo zonder beginbedrag zegt niets: dan niet tonen
-      const n = tekst(v[i][8]).trim(), b = v[i][9]; if (!n) { if (saldo.length) break; continue; }
-      if (n.toLowerCase() === 'pending' ? b : heeft[n.toLowerCase()]) saldo.push({ naam: n, bedrag: getal(b) });
+      const n = tekst(v[i][8]).trim(), b = v[i][9]; if (!n) { if (alle.length) break; continue; }
+      const x = { rij: i + 1, naam: n, bedrag: getal(b), teld: getal(v[i][10]) }; alle.push(x);
+      if (n.toLowerCase() === 'pending' ? b : heeft[n.toLowerCase()]) saldo.push(x);
     }
-    return { kop, rijen, saldo };
+    return { kop, rijen, saldo, alle };
   }
   function blokkenUit(v) {   // v: kolommen C tot P van het tabblad overzicht
     const blokken = []; let blok = null;
@@ -157,9 +159,9 @@ window.FinGoogle = (() => {
       if (!blok || !naam.trim() || (getal(r[0]) === null && m.every(n => n === null))) return;
       blok.rijen.push({ rij: i + 1, naam, totaal: getal(r[0]) || 0, m });
     });
-    return blokken.filter(b => b.rijen.length || /^vaste/i.test(b.naam));
+    return blokken.filter(b => b.rijen.length || /^(vaste|grote|inkomst)/i.test(b.naam));
   }
-  const kaal = ({ gid, blokken }) => ({ gid, blokken });
+  const kaal = ({ gid, blokken }) => ({ gid, kan: ['naam'], blokken });   // kan: wat de app hier nog mag aanpassen
   async function overzicht(id) {
     const s = (await meta(id)).find(x => x.naam.trim().toLowerCase() === 'overzicht'); if (!s) throw new Error('Het tabblad overzicht staat niet meer in je sheet.');
     const v = (await waarden(id, [A1(s.naam, 'C1:P')]))[0]; return { gid: s.gid, blokken: blokkenUit(v), leeg: r => !(v[r - 1] || []).some(x => x !== '') };
@@ -206,6 +208,47 @@ window.FinGoogle = (() => {
     }
     await wijzigSheet(id, doe); return overzicht(id);
   }
+  // een naam onder "grote aankopen" of "inkomsten", zoals finNaamZet in het script: uitgaven met de oude naam krijgen meteen ook de nieuwe
+  async function naamZet(id, wat, b) {
+    const o = await overzicht(id), rij0 = +b.rij || 0, is = b.blok === 'in' ? /^inkomst/i : /^grote/i, blok = o.blokken.find(x => is.test(x.naam)), klein = x => tekst(x).toLowerCase(); if (!blok) throw new Error('blok niet gevonden in overzicht');
+    const nu = blok.rijen.find(r => r.rij === rij0), oud = nu ? nu.naam : '', plek = []; if (rij0 ? !nu || oud !== tekst(b.was) : wat === 'naamwis') throw new Error('veranderd');
+    const elders = o.blokken.some(x => x !== blok && !/^vaste/i.test(x.naam) && x.rijen.some(r => klein(r.naam) === klein(oud)));   // dezelfde naam in twee blokken: enkel ontvangsten bij inkomsten, enkel uitgaven bij de rest
+    if (rij0) {
+      const tabs = (await meta(id, true)).filter(s => s.gid !== o.gid), v = await waarden(id, tabs.map(s => A1(s.naam, 'B1:G')));
+      tabs.forEach((s, i) => { const kop = kopRij(v[i]); if (kop) v[i].forEach((r, k) => { if (k >= kop && klein(r[4]) === klein(oud) && !(elders && (r[2] > 0) !== (b.blok === 'in'))) plek.push([s.gid, k]); }); });
+    }
+    const cel = (sheetId, r, c, x) => ({ updateCells: { start: { sheetId, rowIndex: r, columnIndex: c }, rows: [{ values: [x ? { userEnteredValue: { stringValue: x } } : {}] }], fields: 'userEnteredValue' } });
+    if (wat === 'naamwis') { if (plek.length) throw new Error('Er staan nog uitgaven of inkomsten bij.'); await wijzigSheet(id, [cel(o.gid, rij0 - 1, 3, '')]); return overzicht(id); }
+    const naam = tekst(b.naam).trim().slice(0, 100); let rij = rij0; const doe = [];
+    if (!naam || /^[=+\-<>'@]/.test(naam) || /[*?~]/.test(naam)) throw new Error('Die naam kan niet in je sheet. Begin met een letter, zonder * of ?.');
+    if (o.blokken.some(x => !/^vaste/i.test(x.naam) && x.rijen.some(r => r.rij !== rij && klein(r.naam).trim() === klein(naam)))) throw new Error('Die naam staat al in je overzicht.');
+    if (!rij) {   // de eerste regel die zijn formules al heeft maar nog geen naam, anders een regel erbij, boven de laatste zodat de som in de titel ze meetelt
+      const f = await formules(id, A1((await meta(id)).find(s => s.gid === o.gid).naam, 'C1:E')); let laatste = 0;
+      for (let i = blok.rij; i < f.length; i++) { const r = f[i] || [], kop = tekst(r[0]).trim(); if (kop && kop[0] !== '=' && isNaN(kop) && !tekst(r[1]).trim()) break; if (!/SUMIF/i.test(tekst(r[2]))) continue; laatste = i + 1; if (!tekst(r[1]).trim()) { rij = i + 1; break; } }
+      if (!laatste) throw new Error('Dat blok heeft geen regel met formules in je sheet.');
+      if (!rij) {
+        rij = laatste > blok.rij + 1 ? laatste : laatste + 1; const bron = rij === laatste ? laatste + 1 : laatste, ber = r => ({ sheetId: o.gid, startRowIndex: r - 1, endRowIndex: r, startColumnIndex: 2, endColumnIndex: 16 });
+        doe.push({ insertDimension: { range: { sheetId: o.gid, dimension: 'ROWS', startIndex: rij - 1, endIndex: rij }, inheritFromBefore: false } }, { copyPaste: { source: ber(bron), destination: ber(rij), pasteType: 'PASTE_NORMAL' } });
+      }
+    }
+    doe.push(cel(o.gid, rij - 1, 3, naam), ...plek.map(([gid, r]) => cel(gid, r, 5, naam)));
+    await wijzigSheet(id, doe); return overzicht(id);   // alles in één keer: ofwel lukt het helemaal, ofwel verandert er niets
+  }
+  // een maand met zijn lichte vakjes: wat er nog op stond (kolom D, soms een formule) en wat je natelde (kolom L)
+  async function leesTab(id, s) {
+    const [[v], f] = await Promise.all([waarden(id, [A1(s.naam, 'B1:L')]), formules(id, A1(s.naam, 'D1:D27'))]), r = rijenUit(v);
+    r.rijen.forEach(x => { if (x.start && tekst((f[x.rij - 1] || [])[0])[0] === '=') x.f = true; }); return r;
+  }
+  const alsTab = (naam, s, r) => ({ tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo, teller: true });
+  async function tellerZet(id, s, b) {
+    const t = await leesTab(id, s), k = tekst(b.naam).toLowerCase(), was = b.was || {}, c = n => (typeof n === 'number' ? cent(n) : null), doe = [];
+    const st = t.rijen.find(r => r.start && r.status.toLowerCase() === k), x = t.alle.find(x => x.naam.toLowerCase() === k); if (st && st.f && 'start' in b) throw new Error('Dat bedrag rekent je sheet zelf uit.');
+    for (const [sl, r, kol, nu] of [['start', st, 3, st && st.bedrag], ['teld', x, 11, x && x.teld]]) {
+      if (!(sl in b)) continue; if (!r || (b[sl] !== null && !Number.isFinite(b[sl]))) throw new Error('bedrag ongeldig'); if (c(nu) !== c(was[sl])) throw new Error('veranderd');
+      doe.push({ updateCells: { start: { sheetId: s.gid, rowIndex: r.rij - 1, columnIndex: kol }, rows: [{ values: [b[sl] === null ? {} : { userEnteredValue: { numberValue: cent(b[sl]) / 100 } }] }], fields: 'userEnteredValue' } });
+    }
+    if (doe.length) await wijzigSheet(id, doe); return leesTab(id, s);
+  }
   // een kopie van de sheet heeft soms enkel "jan": de maand waarin je iets ingeeft komt erbij als lege kopie van jan
   async function maakMaand(id, jaar, naam) {
     const i = M.indexOf(naam), alle = await meta(id, true), klaar = alle.find(s => s.naam.toLowerCase() === naam); if (klaar) return klaar;
@@ -234,12 +277,14 @@ window.FinGoogle = (() => {
     if (!id) throw new Error(`Voor ${jaar} is er nog geen sheet.`);
     if (wat === 'overzicht') return { ...kaal(await overzicht(id)), jaar: String(jaar), url: url(id) };
     if (['vast', 'vastwis', 'beginbedrag'].includes(wat)) return { ...kaal(await omBeurten(() => overzichtZet(id, wat, b))), jaar: String(jaar), url: url(id) };
+    if (['naam', 'naamwis'].includes(wat)) return { ...kaal(await omBeurten(() => naamZet(id, wat, b))), jaar: String(jaar), url: url(id) };
     const naam = tekst(b ? b.tab : p.tab), vind = l => l.find(x => x.naam === naam) || l.find(x => x.naam.toLowerCase() === naam);
     let s = vind(await meta(id)) || vind(await meta(id, true));
     if (!s && wat === 'tab' && M.includes(naam)) return { tab: naam, ...leeg };
     if (!s && wat === 'nieuw' && M.includes(naam)) s = await omBeurten(() => maakMaand(id, jaar, naam));
     if (!s) throw new Error(`Het tabblad ${naam} staat niet in je sheet.`);
-    if (wat === 'tab') { const r = rijenUit((await waarden(id, [A1(s.naam, 'B1:K')]))[0]); return { tab: naam, gid: s.gid, rijen: r.rijen, saldo: r.saldo }; }
+    if (wat === 'tab') return alsTab(naam, s, await leesTab(id, s));
+    if (wat === 'teller') return alsTab(naam, s, await omBeurten(() => tellerZet(id, s, b)));
     return omBeurten(async () => {
       const v = (await waarden(id, [A1(s.naam, 'B1:G')]))[0], kop = kopRij(v), rij = +b.rij; if (!kop) throw new Error(`Het tabblad ${naam} heeft geen kolom "datum" meer.`);
       if (wat === 'nieuw') {

@@ -198,6 +198,9 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 @media (hover: hover) { .k .jtabel :is(thead button, td button):hover { color: var(--accent); } }
 @media (min-width: 860px) { #zicht { margin-top: 22px; } .k #jaar { padding: 14px 32px 0; } .jaarkaart { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 40px; align-items: center; } .staven { margin: 0; } .uitleg { grid-column: 2; } .k #jaar .blok, .tabelvak { padding-left: 22px; padding-right: 22px; } .tabelvak { margin: 0 -22px; } .jaarkaart { padding: 20px 22px; } }
 
+.k .saldorij { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; width: 100%; min-height: 44px; margin: -6px 0; text-align: left; } .saldorij .vul { color: var(--accent); } .saldorij .versch { grid-column: 1 / -1; margin-top: -10px; text-align: right; }
+.k .leeg button { min-height: 36px; padding: 0 2px; font: inherit; color: var(--accent); } .k .permaand .voeg { justify-self: start; margin: 0; }
+
 /* ingeven: een blad van onder op gsm, een venster op pc */
 :is(#dlg, #vdlg) { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: hidden; }
 :is(#dlg, #vdlg)[open] { display: flex; align-items: flex-end; justify-content: center; } :is(#dlg, #vdlg)::backdrop { background: var(--waas); opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; } :is(#dlg, #vdlg)[open]::backdrop { opacity: 1; }
@@ -223,7 +226,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 #vdlg h2 { flex: 1; font: 600 18px/1.3 var(--font-titel); padding-left: 4px; } #vdlg [hidden] { display: none; }
 .vrij { display: flex; align-items: center; gap: 8px; } .vrij .k-veld { flex: 1; } .k .vrij .k-knop { padding: 0 14px; font-size: 15px; white-space: nowrap; }
 #vmaand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .k #vmaand input { padding-left: 16px; padding-right: 10px; } #vmaand .k-veld > span { left: 16px; }
-#vsaldo { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; } #vsaldo b { font-weight: 600; font-variant-numeric: tabular-nums; } .k #vwis { color: var(--rood); }
+.tweeveld { display: flex; flex-direction: column; gap: 16px; } #vuitleg { margin: 0; padding: 0 4px; } #vsaldo { display: flex; justify-content: space-between; gap: 12px; padding: 0 6px; } #vsaldo b { font-weight: 600; font-variant-numeric: tabular-nums; } .k #vwis { color: var(--rood); }
 .k .blokin .voeg { margin: 6px 0 0 -14px; padding: 0 14px; color: var(--accent); } .k .jtabel tbody th button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; text-align: left; font-size: 15px; }
 
 #gbalk { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(100% - 32px, 560px); margin: 14px auto; padding: 14px 14px 14px 20px; }
@@ -231,6 +234,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 /* slot */
 .gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
 .gate > * { width: min(320px, 100%); display: flex; flex-direction: column; gap: 14px; text-align: center; align-items: stretch; } .gate svg { width: 28px; height: 28px; margin: 0 auto; color: var(--mut); } .gate p { color: var(--mut); } .gate .msg { color: var(--accent); min-height: 1.45em; font-size: 13px; } .gate a { color: var(--mut); font-size: 15px; font-weight: 500; min-height: 44px; display: grid; place-items: center; text-decoration: none; }
+.gate.pin { outline: none; } body:has(.gate) .k-dek { z-index: 101 !important; } body:has(.gate) .k-venster { z-index: 102; } .k .pslot svg { width: 36px; height: 36px; overflow: visible; transition: color .2s; } .pslot .beugel { transform-origin: 16px 11px; transition: transform .28s var(--veer); } .k .pslot.los svg { color: var(--accent); } .pslot.los .beugel { transform: translateY(-1.500px) rotate(26deg); } .pinbox > .k-knop { align-self: center; }
 .pdots { display: flex; gap: 14px; justify-content: center; height: 22px; align-items: center; } .pdots i { width: 14px; height: 14px; border-radius: 50%; background: var(--put); box-shadow: var(--in1); transition: background-color .15s; } .pdots i.on { background: var(--accent-vlak); box-shadow: none; }
 .ppad { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 58px; gap: 14px; } .k .ppad button { border-radius: 22px; background: var(--paper); box-shadow: var(--op); font: 400 24px var(--font-titel); display: grid; place-items: center; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit); } .k .ppad button:active { transform: scale(.95); box-shadow: var(--in); transition-duration: .05s; } .k .ppad .leeg { visibility: hidden; } .k .ppad .hulp { background: none; box-shadow: var(--plat); color: var(--mut); }
 @media (prefers-reduced-motion: reduce) { .k, .k *, .k *::before, .k *::after, #dlg::backdrop, #vdlg::backdrop { animation: none !important; transition: none !important; } }
@@ -245,7 +249,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
       <button class="k-titel" id="cur" aria-haspopup="dialog" aria-expanded="false" title="Kies een maand of reis"><span>…</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
       <button class="k-knop rond" id="volgende" aria-label="Volgende maand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="k-knop rond" id="reisweg" aria-label="Terug naar de maanden" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button class="k-knop rond" id="menu" aria-label="Meer" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+      <button class="k-knop rond" id="menu" aria-label="Instellingen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 1 1-4 0v-.09a1.650 1.650 0 0 0-2.900-1.090l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.650 1.650 0 0 0-1.170-2.800H3a2 2 0 1 1 0-4h.09a1.650 1.650 0 0 0 1.090-2.900l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.650 1.650 0 0 0 2.800-1.170V3a2 2 0 1 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.650 1.650 0 0 0 1.170 2.800H21a2 2 0 1 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/></svg></button>
     </header>
     <section class="kaart" aria-label="Uitgegeven">
       <div class="k-klein" id="totlab">Uitgegeven</div>
@@ -263,7 +267,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
     <button class="k-knop rond" id="jvorig" aria-label="Vorig jaar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h2 class="k-titel" id="jaarkies"></h2>
     <button class="k-knop rond" id="jvolgend" aria-label="Volgend jaar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="k-knop rond" id="jmenu" aria-label="Meer" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+    <button class="k-knop rond" id="jmenu" aria-label="Instellingen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 1 1-4 0v-.09a1.650 1.650 0 0 0-2.900-1.090l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.650 1.650 0 0 0-1.170-2.800H3a2 2 0 1 1 0-4h.09a1.650 1.650 0 0 0 1.090-2.900l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.650 1.650 0 0 0 2.800-1.170V3a2 2 0 1 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.650 1.650 0 0 0 1.170 2.800H21a2 2 0 1 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/></svg></button>
   </header>
   <section class="kaart jaarkaart" id="jaarkaart" aria-label="Het jaar">
     <div><div class="k-klein" id="jlab"></div><div class="k-cijfer" id="jtot"></div><div class="k-klein" id="jin"></div></div>
@@ -304,11 +308,14 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 <dialog id="vdlg" aria-labelledby="vtitel">
   <form class="sheet" id="vfrm" method="dialog" autocomplete="off">
     <div class="sheet-h"><h2 id="vtitel"></h2><button type="button" class="k-knop stil rond" id="vsluit" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <label class="k-veld" data-bij="vast"><input id="vnaam" placeholder=" " enterkeyhint="done" maxlength="100"><span>Naam</span></label>
+    <label class="k-veld" data-bij="vast naam"><input id="vnaam" placeholder=" " enterkeyhint="done" maxlength="100"><span>Naam</span></label>
     <div class="vrij" data-bij="vast"><label class="k-veld"><input id="vbedrag" inputmode="decimal" placeholder=" "><span>Bedrag</span></label><button type="button" class="k-knop" id="velk">Elke maand</button><button type="button" class="k-knop" id="vaf"></button></div>
     <div id="vmaand" data-bij="vast"></div>
     <label class="amt" data-bij="begin"><span aria-hidden="true">€</span><input id="vbegin" inputmode="decimal" placeholder="0" aria-label="Beginbedrag"></label>
-    <div id="vsaldo"><span></span><b></b></div>
+    <p class="k-klein" id="vuitleg" data-bij="naam"></p>
+    <div class="tweeveld" data-bij="tel"><label class="k-veld" id="vstartv"><input id="vstart" inputmode="decimal" placeholder=" "><span>Resterend bedrag</span></label><label class="k-veld" id="vteldv"><input id="vteld" inputmode="decimal" placeholder=" "><span>Zelf nageteld</span></label></div>
+    <div id="vsaldo" data-bij="vast begin tel"><span></span><b></b></div>
+    <button type="button" class="k-knop" id="vgeef" data-bij="naam">Bedrag ingeven</button>
     <div class="acts"><button type="button" class="k-knop stil" id="vwis">Verwijderen</button><button type="submit" class="k-knop hoofd" id="vbewaar">Bewaren</button></div>
   </form>
 </dialog>
@@ -661,8 +668,9 @@ async function googleApi(wat, params, body) {
   try { const d = await G.api(wat, params, body); const b = $('#gbalk'); if (b) b.remove(); return d; }
   catch (e) { if (e.wacht) balk(e.message, !G.token()); throw e; }
 }
+function wisToestel() { try { Object.keys(localStorage).filter(k => k.startsWith('fin-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); }
 function afmelden() {
-  const n = wachtrij().length, weg = () => { try { Object.keys(localStorage).filter(k => k.startsWith('fin-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+  const n = wachtrij().length, weg = wisToestel;
   venster($('#menu'), 'Afmelden?', (n ? `${n === 1 ? 'Eén wijziging is' : n + ' wijzigingen zijn'} nog niet verstuurd en gaan dan verloren. ` : '') + 'Je sheet blijft in je Google Drive staan.', [['Annuleren'], ['Afmelden', weg, 'wis']]);
 }
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -731,6 +739,55 @@ function pinGate(p, id) {
     const slot = el('div'); slot.innerHTML = svg([SLOT]); box.append(slot, el('h2', 'k-titel', 'Uitgaven'), el('p', null, 'Pincode'), dots, msg, pad, alt);
     w.append(box); document.body.append(w); teken();
   });
+}
+/* ---------------- slot met pincode: je kiest het zelf in het menu, enkel voor deze app op dit toestel ----------------
+   Eens open blijft de app open tot je ze sluit, herlaadt of zelf op slot doet, zoals bij je journals. Het verbergt enkel de app: je sheet staat gewoon in je Drive. */
+const PIN = 'fin-slot', slotCfg = () => { const c = ls.json(PIN, null); return c && c.h ? c : null; };
+const pinHash = async (code, s) => b64e(new Uint8Array(await pbkdf(code, s, 200000, true)));
+// het klavier; klaar(code) geeft een tekst als het niet goed is, anders gaat het open. Terug: true, of false als je het wegklikt.
+function klavier(tekst, klaar, knoppen = []) {
+  return new Promise(done => {
+    const w = el('div', 'gate pin'), box = el('div', 'pinbox'), slot = el('div', 'pslot'), dots = el('div', 'pdots'), msg = el('p', 'msg'), pad = el('div', 'ppad'), zeg = el('p', null, tekst); let code = '', bezig = false;
+    const rest = [...document.body.children].filter(x => !x.inert); rest.forEach(x => { x.inert = true; }); w.tabIndex = -1; msg.setAttribute('role', 'status');
+    slot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="beugel" d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/></svg>';
+    const teken4 = () => dots.replaceChildren(...[0, 1, 2, 3].map(i => el('i', i < code.length ? 'on' : '')));
+    const weg = uit => { removeEventListener('keydown', toets, true); rest.forEach(x => { x.inert = false; }); w.remove(); done(uit); };
+    const druk = async k => {
+      if (bezig) return; tik(); if (k === 'w') code = code.slice(0, -1); else if (code.length < 4) code += k; teken4(); if (code.length < 4) return;
+      bezig = true; const fout = await klaar(code, t => { zeg.textContent = t; msg.textContent = ''; }); code = '';
+      if (fout == null) { slot.classList.add('los'); setTimeout(() => weg(true), rustig.matches ? 0 : 420); return; }
+      if (fout === false) { pad.remove(); dots.remove(); msg.textContent = ''; zeg.textContent = 'Drie keer fout. Sluit de app en open ze opnieuw.'; return; }
+      msg.textContent = fout; if (fout && !rustig.matches) dots.animate([0, -8, 8, -5, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), 320); teken4(); bezig = false;
+    };
+    const toets = e => { if (/^input$/i.test(document.activeElement.tagName) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.k-venster')) return; if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); druk(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); druk('w'); } else if (e.key === 'Escape' && knoppen.some(k => k[0] === 'Annuleren')) { e.preventDefault(); weg(false); } else if (!['Tab', 'Enter', ' '].includes(e.key)) e.stopPropagation(); };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'w'].forEach(k => {
+      const b = el('button', !k ? 'leeg' : k === 'w' ? 'hulp' : '', k === 'w' ? '' : k); b.type = 'button'; if (!k) { b.disabled = true; pad.append(b); return; }
+      if (k === 'w') { b.innerHTML = svg(['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z', 'M11.500 9.500l5 5m0-5l-5 5']); b.setAttribute('aria-label', 'Laatste cijfer wissen'); } b.onclick = () => druk(k); pad.append(b);
+    });
+    box.append(slot, el('h2', 'k-titel', 'Uitgaven'), zeg, dots, msg, pad); knoppen.forEach(([t, f]) => { const a = el('button', 'k-knop stil', t); a.type = 'button'; a.onclick = () => (f ? f(weg) : weg(false)); box.append(a); });
+    w.append(box); document.body.append(w); teken4(); w.focus({ preventScroll: true }); addEventListener('keydown', toets, true);
+  });
+}
+function vraagPin(tekst, knoppen) { const c = slotCfg(); let n = 0; return c ? klavier(tekst, async code => (await pinHash(code, c.s) === c.h ? null : ++n > 2 ? false : 'Dat is niet juist'), knoppen) : Promise.resolve(true); }
+// pincode vergeten: met Google meld je je opnieuw aan, met het wachtwoord van je journal kan het ook
+function vergeten() {
+  if (metGoogle()) return [['Pincode vergeten', () => { const n = wachtrij().length; venster($('#menu'), 'Opnieuw aanmelden?', (n ? `${n === 1 ? 'Eén wijziging is' : n + ' wijzigingen zijn'} nog niet verstuurd en gaan dan verloren. ` : '') + 'Je meldt je opnieuw aan met Google en kiest daarna een nieuwe pincode.', [['Annuleren'], ['Afmelden', wisToestel, 'wis']]); }]];
+  if (lockCfg()) return [['Pincode vergeten', async weg => { const u = await gate('pw'); try { localStorage.removeItem(PIN); } catch {} if (u) LINK = u; weg(true); toast('Je slot is weg. Kies een nieuwe pincode in het menu.', 4000); }]];
+  return [];
+}
+const slotOpen = () => vraagPin('Geef je pincode', vergeten());
+async function slotKies() {
+  let eerste = ''; const s = b64e(crypto.getRandomValues(new Uint8Array(16)));
+  const ok = await klavier('Kies een pincode van 4 cijfers', async (code, zeg) => {
+    if (!eerste) { eerste = code; zeg('Geef ze nog eens in'); return ''; } if (code !== eerste) { eerste = ''; zeg('Kies een pincode van 4 cijfers'); return 'Dat was niet dezelfde'; }
+    ls.set(PIN, JSON.stringify({ h: await pinHash(code, s), s })); return null;
+  }, [['Annuleren']]);
+  if (ok) toast(slotCfg() ? 'Slot staat aan op dit toestel' : 'Het slot kon hier niet bewaard worden');
+}
+const slotKeuzes = anker => [...(slotCfg() ? [['Op slot doen', slotOpen]] : []), ['Slot met pincode', () => slotMenu(anker)]];
+function slotMenu(anker) {
+  if (!slotCfg()) { slotKies(); return; }
+  venster(anker, 'Slot met pincode', 'Deze app vraagt je pincode telkens je ze opent op dit toestel.', [['Slot weghalen', async () => { if (await vraagPin('Geef je pincode', [['Annuleren']])) { try { localStorage.removeItem(PIN); } catch {} toast('Slot weggehaald'); } }, 'wis'], ['Pincode wijzigen', async () => { if (await vraagPin('Geef je huidige pincode', [['Annuleren']])) slotKies(); }]]);
 }
 async function link() {
   if (metGoogle()) return 'google';
@@ -849,11 +906,15 @@ let totVorig = 0;
 function tekenOverzicht(echt) {
   // hoe groot elk hoopje is: alle balkjes op dezelfde schaal (de tankkaart heeft geen saldo)
   const K = $('#kaarten'); K.replaceChildren();
-  const saldo = (S.tab && S.tab.saldo) || [], toon = ['pending', ...meth().filter(k => k !== 'tankkaart')].map(k => saldo.find(s => String(s.naam).toLowerCase() === k)).filter(s => s && typeof s.bedrag === 'number');
-  const max = Math.max(1, ...toon.map(s => Math.abs(s.bedrag)));
+  const saldo = (S.tab && S.tab.saldo) || [], kan = !!(S.tab && S.tab.teller), startVan = k => (S.tab && S.tab.rijen || []).find(r => r.start && String(r.status).toLowerCase() === k);
+  // vul: het resterend bedrag van die maand is nog niet ingegeven (en je sheet rekent het niet zelf uit)
+  const toon = ['pending', ...meth().filter(k => k !== 'tankkaart')].map(k => { const s = saldo.find(s => String(s.naam).toLowerCase() === k), st = startVan(k), vul = kan && !!st && !st.f && typeof st.bedrag !== 'number'; return { naam: s ? s.naam : methNaam(k), bedrag: null, ...s, st, vul }; }).filter(s => s.vul || typeof s.bedrag === 'number');
+  const max = Math.max(1, ...toon.map(s => Math.abs(s.bedrag || 0)));
   toon.forEach(s => {
-    const baan = el('span', 'goot'), i = el('i', 'm-' + String(s.naam).toLowerCase()); i.style.width = Math.abs(s.bedrag) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
-    K.append(el('span', 'k-klein', s.naam), baan, el('b', null, eur(s.bedrag)));
+    const baan = el('span', 'goot'), i = el('i', 'm-' + String(s.naam).toLowerCase()); i.style.width = Math.abs(s.bedrag || 0) / max * 100 + '%'; i.hidden = !s.bedrag; baan.append(i);
+    const cellen = [el('span', 'k-klein', s.naam), baan, s.vul && !s.bedrag ? el('b', 'vul', 'Ingeven') : el('b', null, eur(s.bedrag))]; if (!kan) { K.append(...cellen); return; }
+    const b = el('button', 'saldorij'), v = typeof s.teld === 'number' ? Math.round((s.teld - s.bedrag) * 100) / 100 : 0; b.type = 'button'; b.title = `${s.naam}: resterend of nageteld bedrag ingeven`; b.append(...cellen); if (v) b.append(el('span', 'k-klein versch', `nageteld ${eur(s.teld)}, verschil ${eur(v)}`));
+    b.onclick = () => openTel(s); K.append(b);
   });
   K.hidden = !toon.length;
 
@@ -1186,7 +1247,7 @@ async function verstuurWachtrij() {
       }
     }
   } finally { flushing = false; flushId = ''; }
-  if (iets) { laadTab(); if (metGoogle() && S.info && !S.info.url) laadInfo(true); }   // je sheet is net aangemaakt
+  if (iets) { laadTab(); if (!$('#jaar').hidden) laadJaar(); if (metGoogle() && S.info && !S.info.url) laadInfo(true); }   // je sheet is net aangemaakt
 }
 
 /* ---------------- overzicht: het tabblad "overzicht" van je sheet, een heel jaar ---------------- */
@@ -1275,8 +1336,8 @@ function tekenJaar() {
   const o = $('#jopen'); o.hidden = m == null; if (m != null) { o.textContent = 'Open ' + MAAND_L[m]; o.onclick = () => naarMaand(m); }
   d.blokken.forEach(b => {
     // vaste kosten en je spaarrekening pas je hier aan (r.rij: enkel als je Google-script dat al kan), dus die staan er ook als ze nog leeg zijn
-    const s = soortBlok(b.naam), wijzig = s === 'vast' ? openVast : s === 'rek' ? openBegin : null, kan = r => !!(wijzig && r.rij && (s === 'vast' || isSpaarR(r)));
-    const vol = b.rijen.filter(r => r.totaal || r.m.some(Boolean) || kan(r)), leeg = b.rijen.filter(r => !vol.includes(r)); if (!vol.length && !(s === 'vast' && b.rij)) return;
+    const s = soortBlok(b.naam), namen = (d.kan || []).includes('naam') && ['groot', 'in'].includes(s), wijzig = s === 'vast' ? openVast : s === 'rek' ? openBegin : namen ? r => openNaam(s, r) : null, kan = r => !!(wijzig && r.rij && (s !== 'rek' || isSpaarR(r)));
+    const vol = b.rijen.filter(r => r.totaal || r.m.some(Boolean) || (kan(r) && s !== 'in')), leeg = b.rijen.filter(r => !vol.includes(r)); if (!vol.length && !(s === 'vast' && b.rij) && !namen) return;
     const open = J.open[b.naam] ?? breed.matches, k = el('section', 'kaart blok'), kop = el('button', 'blokkop'), bin = el('div', 'blokin'), tot = m == null ? somR(vol.map(r => r.totaal)) : somR(vol.map(r => r.m[m]));
     kop.type = 'button'; kop.setAttribute('aria-expanded', open); kop.innerHTML = svg(['M6 9.500l6 6 6-6']); kop.prepend(el('b', null, b.naam), el('span', null, Math.round(tot) ? teken2(tot, s) + '€ ' + heel(tot) : '–')); kop.onclick = () => { tik(); J.open[b.naam] = !open; tekenJaar(); };
     k.append(kop); B.append(k); if (!open) return; k.append(bin);
@@ -1284,10 +1345,11 @@ function tekenJaar() {
     // één lijn van januari tot december: hoe voller de kleur, hoe meer die maand
     const lijnkleur = r => { const v = s === 'uit' && catVan(r.naam), c = `var(--k${v ? v[0] : BLOK[s][0]})`; return `linear-gradient(90deg, ${r.m.map((n, i) => `color-mix(in srgb, ${c} ${(n ? 18 + 72 * Math.sqrt(Math.abs(n) / top) : 0).toFixed(0)}%, var(--put)) ${((i + .5) / 12 * 100).toFixed(1)}%`).join(', ')})`; };
     const beeld = r => { const v = s === 'uit' && catVan(r.naam), e = el('i', 'ico'); e.innerHTML = svg([v ? v[1] : BLOK[s][1]]); e.style.color = `var(--k${v ? v[0] : BLOK[s][0]})`; return e; };
-    (breed.matches ? tabel : lijst)();
+    if (vol.length) (breed.matches ? tabel : lijst)();
+    if (namen) { const v = el('button', 'k-knop stil voeg', s === 'groot' ? '+ Grote aankoop' : '+ Inkomst'); v.type = 'button'; v.onclick = () => openNaam(s, null); bin.append(v); }
     if (s === 'vast' && b.rij) { const v = el('button', 'k-knop stil voeg', '+ Vaste kost'); v.type = 'button'; v.onclick = () => openVast(null); bin.append(v); }
     if (s === 'rek') vol.filter(kan).forEach(r => { const v = el('button', 'k-knop stil voeg', begin(r) ? `Beginbedrag ${J.d.jaar || J.jaar}: ${eur(begin(r))}` : 'Beginbedrag ingeven'); v.type = 'button'; v.onclick = () => openBegin(r); bin.append(v); });
-    if (leeg.length) bin.append(el('div', 'k-klein leeg', 'Nog leeg: ' + leeg.map(r => zonder(r.naam).trim()).join(', ')));
+    if (leeg.length) { const l = el('div', 'k-klein leeg', 'Nog leeg: ' + (namen ? '' : leeg.map(r => zonder(r.naam).trim()).join(', '))); if (namen) leeg.forEach((r, i) => { if (i) l.append(', '); const q = el('button', null, zonder(r.naam).trim()); q.type = 'button'; q.onclick = () => openNaam(s, r); l.append(q); }); bin.append(l); }
     function tabel() {   // pc: dezelfde tabel als in je sheet
       const t = el('table', 'jtabel'), h = el('tr'), body = el('tbody'), kopt = el('thead'), vak = el('div', 'tabelvak'); h.append(el('th'));
       MAAND.forEach((x, i) => { const c = el('th', m === i ? 'kies' : ''), q = el('button', null, x); c.scope = 'col'; q.type = 'button'; q.title = 'Open ' + MAAND_L[i]; q.onclick = () => naarMaand(i); c.append(q); h.append(c); }); const tt = el('th', null, 'totaal'); tt.scope = 'col'; h.append(tt); kopt.append(h);
@@ -1303,8 +1365,8 @@ function tekenJaar() {
       vol.forEach(r => {
         const id = b.naam + '|' + r.naam, uitk = J.post === id, q = el('button', 'post'), z = el('span', 'vakjes'), n = m == null ? r.totaal : r.m[m] || 0; q.type = 'button'; q.setAttribute('aria-expanded', uitk);
         z.style.background = lijnkleur(r); r.m.forEach((x, i) => z.append(el('i', m === i ? 'kies' : m == null ? '' : 'weg')));
-        q.append(beeld(r), el('span', 'n', zonder(r.naam)), el('b', null, Math.round(n) ? teken2(n, s) + '€ ' + heel(n) : '–'), z); q.onclick = () => { tik(); if (s === 'vast' && kan(r)) { openVast(r); return; } J.post = uitk ? '' : id; tekenJaar(); }; bin.append(q);
-        if (uitk) { const P = el('div', 'permaand'); r.m.forEach((x, i) => { if (!x) return; const e = el(klikt ? 'button' : 'div'); if (klikt) { e.type = 'button'; e.onclick = () => naarMaand(i, r.naam); } e.append(el('span', null, MAAND[i]), el('span', null, teken2(x, s) + '€ ' + Math.abs(x).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); P.append(e); }); bin.append(P); }
+        q.append(beeld(r), el('span', 'n', zonder(r.naam)), el('b', null, Math.round(n) ? teken2(n, s) + '€ ' + heel(n) : '–'), z); q.onclick = () => { tik(); if (kan(r) && (s === 'vast' || (namen && !r.m.some(Boolean)))) { wijzig(r); return; } J.post = uitk ? '' : id; tekenJaar(); }; bin.append(q);
+        if (uitk) { const P = el('div', 'permaand'); r.m.forEach((x, i) => { if (!x) return; const e = el(klikt ? 'button' : 'div'); if (klikt) { e.type = 'button'; e.onclick = () => naarMaand(i, r.naam); } e.append(el('span', null, MAAND[i]), el('span', null, teken2(x, s) + '€ ' + Math.abs(x).toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))); P.append(e); }); if (namen && kan(r)) { const v = el('button', 'k-knop stil voeg', 'Aanpassen'); v.type = 'button'; v.onclick = () => wijzig(r); P.append(v); } bin.append(P); }
       });
     }
   });
@@ -1312,11 +1374,11 @@ function tekenJaar() {
 // het blad om een vaste kost of het beginbedrag van je spaarrekening aan te passen: rechtstreeks in het tabblad overzicht
 const isSpaarR = r => /spaar/i.test(r.naam), begin = r => Math.round((r.totaal - somR(r.m)) * 100) / 100;   // in je sheet: totaal = alle maanden + beginbedrag
 const V = { soort: '', r: null, jaar: 0, stand: '', bezig: false }, veld2 = n => (n ? Math.abs(n).toFixed(2).replace('.', ',') : '');
-const vVelden = [], vStand = () => JSON.stringify([$('#vnaam').value, $('#vbegin').value, ...vVelden.map(x => x.value)]);
+const vVelden = [], vStand = () => JSON.stringify([$('#vnaam').value, $('#vbegin').value, $('#vstart').value, $('#vteld').value, ...vVelden.map(x => x.value)]);
 MAAND.forEach((m, i) => { const l = el('label', 'k-veld'), x = el('input'); x.inputMode = 'decimal'; x.placeholder = ' '; x.dataset.naam = MAAND_L[i]; x.oninput = vTotaal; vVelden.push(x); l.append(x, el('span', null, m)); $('#vmaand').append(l); });
 function openV(soort, r, titel) {
   tik(); Object.assign(V, { soort, r, jaar: J.jaar, bezig: false }); $('#vtitel').textContent = titel;
-  $('#vfrm').querySelectorAll('[data-bij]').forEach(e => { e.hidden = e.dataset.bij !== soort; }); $('#vwis').hidden = !(soort === 'vast' && r);
+  $('#vfrm').querySelectorAll('[data-bij]').forEach(e => { e.hidden = !e.dataset.bij.split(' ').includes(soort); }); $('#vwis').hidden = !(r && (soort === 'vast' || (soort === 'naam' && !r.m.some(Boolean))));
 }
 function toonV(focus) { vTotaal(); V.stand = vStand(); $('#vdlg').showModal(); $('#vfrm').scrollTop = 0; if (focus && !matchMedia('(pointer: coarse)').matches) setTimeout(() => focus.focus(), 60); }
 function openVast(r, maand) {
@@ -1327,6 +1389,39 @@ function openVast(r, maand) {
   toonV(maand == null ? (r ? null : $('#vnaam')) : vVelden[maand]);
 }
 function openBegin(r) { openV('begin', r, `${zonder(r.naam).trim().replace(/^./, c => c.toUpperCase())}, begin ${J.jaar}`); $('#vbegin').value = begin(r) ? (begin(r) < 0 ? '-' : '') + veld2(begin(r)) : ''; toonV($('#vbegin')); }
+// een naam onder grote aankopen of inkomsten; de bedragen telt je sheet zelf op uit wat je met die categorie ingeeft
+const voorNaam = r => r.naam.slice(0, r.naam.length - zonder(r.naam).length);   // het icoontje vooraan blijft zoals het is
+function openNaam(blok, r) {
+  const groot = blok === 'groot'; openV('naam', r, (r ? '' : groot ? 'Nieuwe ' : 'Nieuwe ') + (groot ? (r ? 'Grote aankoop of onverwachte kost' : 'grote aankoop of kost') : r ? 'Inkomst' : 'inkomst')); V.blok = blok;
+  $('#vnaam').value = r ? zonder(r.naam).trim() : ''; $('#vuitleg').textContent = `De bedragen komen uit ${groot ? 'je uitgaven' : 'wat je ontvangt'} met deze categorie.`; toonV(r ? null : $('#vnaam'));
+}
+async function bewaarNaam() {   // geeft de naam zoals ze in je sheet staat, of niets als het niet lukte
+  const r = V.r, jaar = V.jaar, blok = V.blok, kort = $('#vnaam').value.trim(); if (!kort) { toast('Geef een naam in'); $('#vnaam').focus(); return; }
+  if (r && kort === zonder(r.naam).trim()) { dichtV(); return r.naam; }
+  const naam = blok === 'groot' ? zonder(kort).trim() : r ? voorNaam(r) + kort : isGroot(kort) ? '💸 ' + kort : kort;   // een grote aankoop herken je aan geen icoontje vooraan
+  if (r && wachtrij().some(q => q.body.cat === r.naam)) { toast('Er wacht nog een uitgave met deze naam op internet. Probeer het daarna opnieuw.', 4000); return; }
+  const ok = await vStuur('naam', { jaar, blok, rij: r ? r.rij : 0, was: r ? r.naam : '', naam }, r ? 'Naam aangepast' : 'Bewaard in je sheet'); if (!ok) return;
+  catAnders(jaar, r ? r.naam : '', naam); return naam;
+}
+function catAnders(jaar, oud, naam) {   // de keuzelijst bij het ingeven en wat dit toestel onthield, volgen meteen
+  const om = c => (c === oud && oud ? naam : c), key = 'fin-info-' + jaar, i = ls.json(key, null);
+  if (i && i.cats) { i.cats = [...new Set([...i.cats.map(om), naam])].filter(Boolean); ls.set(key, JSON.stringify(i)); if (S.jaar === jaar) S.info = i; }
+  if (oud) {
+    const t = ls.json('fin-cat-tel', {}); if (t[oud]) { if (naam) t[naam] = (t[naam] || 0) + t[oud]; delete t[oud]; ls.set('fin-cat-tel', JSON.stringify(t)); }
+    const m = wieMem(); Object.values(m).forEach(x => { x.cat = om(x.cat); }); ls.set('fin-wie-mem', JSON.stringify(m));
+    MAAND.forEach(x => { try { localStorage.removeItem(`fin-tab-${jaar}-${x}`); } catch {} }); S.catSel = ''; if (S.jaar === jaar) laadTab();
+  }
+  if (S.jaar === jaar) laadInfo(true);
+}
+$('#vgeef').onclick = async () => {
+  const jaar = V.jaar, soort = V.blok === 'in' ? 'in' : 'uit', cat = await bewaarNaam(); if (!cat) return; S.reis = '';
+  openForm(null, { bedrag: '', wie: '', notitie: '', datum: jaar === nu.getFullYear() ? vandaag() : jaar + '-01-01', soort, cat, status: ls.get('fin-laatste-meth') || methNaam('kaart'), zelfCat: true, zelfMeth: false });
+};
+// per betaalmethode: wat er bij het begin van de maand nog op stond, en wat je zelf natelde
+function openTel(s) {
+  openV('tel', s, `${s.naam.replace(/^./, c => c.toUpperCase())}, ${S.reis || MAAND_L[S.maand]}`); V.jaar = S.jaar; V.tab = tabNaam(); const st = s.st, veld = n => (typeof n === 'number' ? (n < 0 ? '-' : '') + Math.abs(n).toFixed(2).replace('.', ',') : '');
+  $('#vstartv').hidden = !st || !!st.f; $('#vteldv').hidden = !s.rij; $('#vstart').value = st && !st.f ? veld(st.bedrag) : ''; $('#vteld').value = veld(s.teld); toonV(s.vul ? $('#vstart') : $('#vteld'));
+}
 function vulMaanden(van) {
   const v = parseBedrag($('#vbedrag').value); if (!isFinite(v)) { toast('Geef eerst een bedrag in'); $('#vbedrag').focus(); return; }
   tik(); vVelden.forEach((x, i) => { if (i >= van) x.value = v ? (v < 0 ? '-' : '') + veld2(v) : ''; }); vTotaal();
@@ -1334,36 +1429,52 @@ function vulMaanden(van) {
 $('#velk').onclick = () => vulMaanden(0);
 const vLees = x => (x.value.trim() ? parseBedrag(x.value) : 0);
 function vTotaal() {
-  const [a, b] = $('#vsaldo').children, n = V.soort === 'begin' ? vLees($('#vbegin')) + somR(V.r.m) : somR(vVelden.map(vLees));
+  const [a, b] = $('#vsaldo').children;
+  if (V.soort === 'tel') {   // het saldo zoals het in je sheet komt te staan, en daarnaast wat je natelde
+    const s = V.r, st = s.st, vast = !st || st.f, komt = (s.bedrag || 0) + (vast ? 0 : vLees($('#vstart')) - (st.bedrag || 0)), t = $('#vteld').value.trim(), v = t ? Math.round((vLees($('#vteld')) - komt) * 100) / 100 : komt;
+    a.textContent = t ? 'Verschil met je sheet' : 'In je sheet'; b.textContent = isFinite(v) ? eur(v) : '–'; return;
+  }
+  const n = V.soort === 'begin' ? vLees($('#vbegin')) + somR(V.r.m) : somR(vVelden.map(vLees));
   a.textContent = V.soort === 'begin' ? 'Dan staat er nu op' : `Totaal ${V.jaar}`; b.textContent = isFinite(n) ? eur(n) : '–';
 }
-$('#vbegin').oninput = vTotaal;
+$('#vbegin').oninput = $('#vstart').oninput = $('#vteld').oninput = vTotaal;
 const dichtV = () => { if ($('#vdlg').open) $('#vdlg').close(); };
 function vWeg() {   // wegklikken: niets veranderen, maar wat je typte kan je terughalen
   const anders = vStand() !== V.stand; dichtV(); if (anders) toast('Niet bewaard', 6000, 'Verder ingeven', () => { if (!document.querySelector('dialog[open]')) $('#vdlg').showModal(); });
 }
 $('#vsluit').onclick = vWeg; $('#vdlg').addEventListener('click', e => { if (e.target === $('#vdlg')) vWeg(); }); $('#vdlg').addEventListener('cancel', e => { e.preventDefault(); vWeg(); });
-async function vStuur(wat, body, melding, terug) {   // de sheet antwoordt met het vernieuwde overzicht
-  if (V.bezig) return; V.bezig = true; $('#vbewaar').textContent = 'Bewaren…';
+async function vStuur(wat, body, melding, terug) {   // de sheet antwoordt met het vernieuwde overzicht, of met de vernieuwde maand
+  const maand = wat === 'teller'; if (V.bezig) return; V.bezig = true; $('#vbewaar').textContent = 'Bewaren…';
   try {
     if (!navigator.onLine) throw new Error('Je bent offline. Probeer het opnieuw met internet.');
-    const d = await api(wat, { jaar: body.jaar }, body); ls.set('fin-overzicht-' + body.jaar, JSON.stringify(d)); if (body.jaar === J.jaar) { J.d = d; tekenJaar(); }
-    dichtV(); if (terug) toast(melding, 6000, 'Ongedaan maken', terug); else toast(melding);
+    const d = await api(wat, { jaar: body.jaar }, body); 
+    if (maand) { const key = `fin-tab-${body.jaar}-${body.tab}`; ls.set(key, JSON.stringify(d)); if (key === tabKey()) { S.tab = d; teken(); } }
+    else { ls.set('fin-overzicht-' + body.jaar, JSON.stringify(d)); if (body.jaar === J.jaar) { J.d = d; tekenJaar(); } }
+    dichtV(); if (terug) toast(melding, 6000, 'Ongedaan maken', terug); else toast(melding); return true;
   } catch (e) {
-    if (e.message === 'veranderd') { dichtV(); toast('Die regel is intussen in je sheet veranderd. Vernieuwd.', 3500); laadJaar(); }
+    if (e.message === 'veranderd') { dichtV(); toast('Die regel is intussen in je sheet veranderd. Vernieuwd.', 3500); if (maand) laadTab(); else laadJaar(); }
     else toast(/fetch|network/i.test(e.message) ? 'Geen verbinding. Je invoer staat er nog.' : e.message, 4000);
   } finally { V.bezig = false; $('#vbewaar').textContent = 'Bewaren'; }
 }
 const vWas = r => ({ naam: r.naam, m: r.m, totaal: r.totaal });
 $('#vfrm').onsubmit = e => {
   e.preventDefault(); const r = V.r, jaar = V.jaar;
+  if (V.soort === 'naam') { bewaarNaam(); return; }
+  if (V.soort === 'tel') {
+    const s = V.r, st = s.st, leesV = q => { const x = $(q); return x.value.trim() ? parseBedrag(x.value) : null; }, a = leesV('#vstart'), t = leesV('#vteld'), body = { jaar, tab: V.tab, naam: s.naam, was: { start: st ? st.bedrag : null, teld: s.teld ?? null } };
+    if (Number.isNaN(a) || Number.isNaN(t)) { toast('Dat bedrag kan ik niet lezen'); return; }
+    if (st && !st.f && a !== body.was.start) body.start = a; if (s.rij && t !== body.was.teld) body.teld = t;
+    if (!('start' in body) && !('teld' in body)) { dichtV(); return; } vStuur('teller', body, 'Bewaard in je sheet'); return;
+  }
   if (V.soort === 'begin') { const n = vLees($('#vbegin')); if (!isFinite(n)) { toast('Dat bedrag kan ik niet lezen'); return; } vStuur('beginbedrag', { jaar, rij: r.rij, was: vWas(r), bedrag: n }, 'Beginbedrag bewaard'); return; }
   const kort = $('#vnaam').value.trim(), m = vVelden.map(x => { const n = vLees(x); return n ? -n : isFinite(n) ? null : NaN; });
   if (!kort) { toast('Geef een naam in'); $('#vnaam').focus(); return; }
   if (m.some(Number.isNaN)) { toast('Een van de bedragen kan ik niet lezen'); return; }
   vStuur('vast', { jaar, rij: r ? r.rij : 0, was: r && vWas(r), naam: r && kort === zonder(r.naam).trim() ? r.naam : kort, m }, 'Bewaard in je sheet');
 };
-$('#vwis').onclick = () => { const r = V.r, jaar = V.jaar; vStuur('vastwis', { jaar, rij: r.rij, was: vWas(r) }, `${zonder(r.naam)} verwijderd`, () => { vStuur('vast', { jaar, rij: 0, naam: r.naam, m: r.m }, 'Teruggezet'); }); };
+$('#vwis').onclick = async () => { const r = V.r, jaar = V.jaar;
+  if (V.soort === 'naam') { const blok = V.blok; if (await vStuur('naamwis', { jaar, blok, rij: r.rij, was: r.naam }, `${zonder(r.naam).trim()} verwijderd`, () => { vStuur('naam', { jaar, blok, rij: 0, was: '', naam: r.naam }, 'Teruggezet').then(ok => { if (ok) catAnders(jaar, '', r.naam); }); })) catAnders(jaar, r.naam, ''); return; }
+  vStuur('vastwis', { jaar, rij: r.rij, was: vWas(r) }, `${zonder(r.naam)} verwijderd`, () => { vStuur('vast', { jaar, rij: 0, naam: r.naam, m: r.m }, 'Teruggezet'); }); };
 breed.addEventListener('change', () => { if (!$('#jaar').hidden) tekenJaar(); });
 function toonZicht(z) { if (POP) POP.dicht(); $('#app').hidden = z === 'jaar'; $('#jaar').hidden = z !== 'jaar'; }
 const zichtSeg = segment($('#zicht'), b => { const z = b.dataset.z; toonZicht(z); scrollTo(0, 0); if (z === 'jaar') { J.jaar = S.jaar; J.maand = null; laadJaar(); } });
@@ -1372,6 +1483,7 @@ $('#jvorig').onclick = () => jaarStap(-1); $('#jvolgend').onclick = () => jaarSt
 $('#jmenu').onclick = () => actiemenu($('#jmenu'), [
   ['Vernieuwen', laadJaar],
   ...(J.d && J.d.url ? [['Open in Google Sheets', () => window.open(J.d.url + '#gid=' + J.d.gid, '_blank', 'noopener')]] : []),
+  ...slotKeuzes($('#jmenu')),
 ]);
 
 /* ---------------- navigatie ---------------- */
@@ -1405,6 +1517,7 @@ $('#menu').onclick = () => actiemenu($('#menu'), [
   ['Vernieuwen', () => { laadInfo(); laadTab(); verstuurWachtrij(); }],
   ...(S.info && S.info.url ? [['Open in Google Sheets', () => window.open(S.info.url + (S.tab && S.tab.gid != null ? '#gid=' + S.tab.gid : ''), '_blank', 'noopener')]] : []),
   ...(top === self && document.fullscreenEnabled && (document.fullscreenElement || !matchMedia('(display-mode: fullscreen)').matches) ? [[document.fullscreenElement ? 'Volledig scherm sluiten' : 'Volledig scherm', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); }]] : []),
+  ...slotKeuzes($('#menu')),
   metGoogle() ? ['Afmelden', afmelden] : ['Open je journal', () => { location.href = '../journal/'; }],
 ]);
 $('#plus').onclick = () => openForm(null);
@@ -1412,10 +1525,10 @@ function netwerk() { $('#totlab').textContent = 'Uitgegeven' + (navigator.onLine
 addEventListener('online', () => { netwerk(); verstuurWachtrij(); });
 addEventListener('offline', netwerk);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { verstuurWachtrij(); if (S.tab) laadTab(); if (!$('#jaar').hidden) laadJaar(); } });
-document.addEventListener('keydown', e => { if (e.key === 'n' && $('#jaar').hidden && !document.querySelector('dialog[open]') && !POP && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
+document.addEventListener('keydown', e => { if (e.key === 'n' && !document.querySelector('.gate') && $('#jaar').hidden && !document.querySelector('dialog[open]') && !POP && !/input|select|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openForm(null); } });
 
 (async function start() {
-  netwerk();
+  netwerk(); if (slotCfg()) await slotOpen();   // eerst je pincode, dan pas iets tonen
   // meteen tonen wat er op dit toestel bewaard is; je sheet ververst het daarna stil
   { const c = ls.json(infoKey(), null); if (c) { S.info = c; } S.tab = ls.json(tabKey(), null); teken(); }
   const c = concept(); if (c && c.reis) { S.reis = c.reis; S.jaar = c.jaar; S.maand = c.maand; }
