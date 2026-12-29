@@ -50,7 +50,7 @@ window.Zon = (() => {
 :root {
   --zon: #f3eee5; --zon-n: 0%;
   --paper: color-mix(in srgb, var(--zon) var(--zon-n), #f3eee5); --put: color-mix(in srgb, var(--zon) var(--zon-n), #ece5d9);
-  --ink: #26221e; --mut: #645b51; --accent: #a94a06; --accent-vlak: #d9651a; --rood: #b3281f; --rood-vlak: #b3281f; --op-rood: #fffaf3;
+  --ink: #26221e; --mut: #645b51; --accent: #a94a06; --accent-vlak: #d9651a; --rood: #b3281f; --rood-vlak: #b3281f; --op-rood: #fffaf3; --groen: #2a6b42;
   --lijn: rgba(38,34,30,.1); --waas: rgba(48,36,22,.34); --licht: #fffdf8; --schaduw: rgba(122,99,66,.3); --niets: rgba(122,99,66,0);
   --in1: inset 1px 1px 3px rgba(70,45,15,.3); --zweef: 6px 12px 34px -8px rgba(60,42,20,.42), inset 1px 1px 0 var(--licht);
   --op: 3px 3px 8px var(--schaduw), -3px -3px 8px var(--licht), inset 0 0 0 var(--niets), inset 0 0 0 var(--niets);
@@ -66,7 +66,7 @@ window.Zon = (() => {
 :root[data-nacht] {
   color-scheme: dark; --zon: #2a2c2f;
   --paper: color-mix(in srgb, var(--zon) var(--zon-n), #2a2c2f); --put: color-mix(in srgb, var(--zon) var(--zon-n), #232527);
-  --ink: #f1f1f2; --mut: #b3b6bb; --accent: #ff9d45; --accent-vlak: #f08a35; --rood: #ff8f83; --rood-vlak: #b8382e; --op-rood: #fff;
+  --ink: #f1f1f2; --mut: #b3b6bb; --accent: #ff9d45; --accent-vlak: #f08a35; --rood: #ff8f83; --rood-vlak: #b8382e; --op-rood: #fff; --groen: #83d3a0;
   --lijn: rgba(255,255,255,.09); --waas: rgba(0,0,0,.5); --licht: rgba(255,255,255,.075); --schaduw: rgba(0,0,0,.5); --niets: rgba(0,0,0,0);
   --k0: #4a93cc; --k1: #d9593c; --k2: #4aa267; --k3: #d3a02e; --k4: #9a74cc; --k5: #2a98a0; --k6: #dc7ba0; --k7: #93a33c; --k-rest: #6d7177;
   --in1: inset 1px 1px 3px rgba(0,0,0,.6); --zweef: 6px 12px 34px -6px rgba(0,0,0,.7), inset 1px 1px 0 rgba(255,255,255,.1);
@@ -150,7 +150,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .k .row .ico svg { width: 22px; height: 22px; }
 .k .row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 14px; width: 100%; min-height: 64px; align-content: center; text-align: left; border-top: 1px solid var(--lijn); }
 .k .row:first-child { border-top: 0; }
-.row > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row .a { font-weight: 600; font-variant-numeric: tabular-nums; } .row .k-klein:last-child, .row .a { text-align: right; }
+.row > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row .a { font-weight: 600; font-variant-numeric: tabular-nums; } .row .k-klein:last-child, .row .a { text-align: right; } .row .a.af { color: var(--rood); } .row .a.bij { color: var(--groen); }
 .row.wacht { opacity: .6; } .row.nieuw .w { animation: nieuw 2.4s ease-out; } @keyframes nieuw { 0%, 50% { color: var(--accent); } }
 .empty { color: var(--mut); padding: 14px 0; }
 .k #filter { margin-bottom: 18px; color: var(--accent); max-width: 100%; } #filter svg { width: 15px; } #filter span { overflow: hidden; text-overflow: ellipsis; }
@@ -1000,7 +1000,7 @@ function tekenOverzicht(echt) {
 }
 function rijEl(r) {
   const b = el('button', 'row' + (r.wacht ? ' wacht' : '') + (r.uid && r.uid === NIEUW ? ' nieuw' : '')); b.type = 'button';
-  b.append(icoon(r.cat, r.bedrag > 0), el('span', 'w', r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag || 0)),
+  b.append(icoon(r.cat, r.bedrag > 0), el('span', 'w', r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a' + (r.bedrag > 0 ? ' bij' : r.bedrag < 0 ? ' af' : ''), bedragT(r.bedrag || 0)),
     el('span', 'k-klein', [r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ') || '\u00a0'), el('span', 'k-klein', r.wacht ? (navigator.onLine && metGoogle() ? 'nog te versturen' : 'wacht op internet') : r.status || ''));
   b.onclick = () => openForm(r); return b;
 }
