@@ -222,6 +222,8 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 .k .tags button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px 0 12px; border-radius: var(--r-pil); background: var(--paper); box-shadow: var(--op); font-size: 15px; font-weight: 500; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; transition: transform var(--rustig) var(--veer), box-shadow var(--rustig) var(--uit), background-color var(--rustig), color .2s; }
 .tags svg { width: 18px; height: 18px; } .k .tags button:active { transform: scale(.97); } .k .tags button:is(:active, [aria-pressed=true]) { background: var(--put); box-shadow: var(--in); } .k .tags [aria-pressed=true] { color: var(--accent); font-weight: 600; }
 .onder { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; } .k .onder .stil { padding: 0 8px; }
+.k #dpil { flex: 1 1 120px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 14px 0 20px; border-radius: 26px; background: var(--put); box-shadow: var(--in); text-align: left; font-size: 16px; line-height: 1.25; white-space: nowrap; outline: 1.5px solid transparent; outline-offset: 2px; transition: outline-color .2s; } .k #dpil:is([aria-expanded=true], :focus-visible) { outline-color: var(--accent); }
+#dpil > span, #dpil small { display: block; } #dpil small { font-size: 13px; color: var(--mut); } #dpil svg { width: 20px; height: 20px; flex: none; color: var(--mut); }
 .acts { display: flex; gap: 12px; } .acts .hoofd { flex: 1; min-height: 50px; border-radius: 25px; } .k .acts #wis { color: var(--rood); }
 
 /* vaste kosten en het begin van je spaarrekening aanpassen */
@@ -304,7 +306,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
       <div class="tags" id="cats"></div></div>
     <div class="k-seg" id="stats" role="group" aria-label="Betaald met"></div>
     <div class="onder">
-      <button type="button" class="k-knop" id="dpil" aria-haspopup="dialog" aria-expanded="false"><span id="dlab">vandaag</span></button><input type="hidden" id="datum">
+      <button type="button" id="dpil" aria-haspopup="dialog" aria-expanded="false"><span><small>Datum</small><span id="dlab">vandaag</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8.5a3 3 0 0 1 3-3zM4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></svg></button><input type="hidden" id="datum">
       <span class="k-klein" id="rpil" hidden></span>
       <button type="button" class="k-knop stil" id="nplus">+ Notitie</button>
       <button type="button" class="k-knop" id="migreer" hidden>Migreren</button>
@@ -1174,9 +1176,17 @@ function vulMeth() {
   });
   if (methSeg) methSeg.direct(); else methSeg = segment(box, b => { F.status = b.dataset.m; F.zelfMeth = true; });
 }
+// de maand waar deze datum bij hoort, als dat niet de maand is die openstaat. Een bestaande rij verhuist enkel als jij er een datum
+// in een andere maand aan geeft: wat gemigreerd is, houdt zijn oude datum en blijft staan
+function andereMaand() {
+  const d = $('#datum').value; if (!d || S.reis || (F.rij && d.slice(0, 7) === String(F.r.datum || '').slice(0, 7))) return null;
+  const n = +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1; return n === S.jaar * 12 + S.maand ? null : n;
+}
 function vulDatum() {
   const d = $('#datum').value || vandaag(), g = new Date(); g.setDate(g.getDate() - 1);
   $('#dlab').textContent = (d === vandaag() ? 'vandaag' : d === iso(g) ? 'gisteren' : dagLabel(d));
+  const naar = $('#dlg').open || F.r ? andereMaand() : null;   // een andere maand dan die openstaat: zeg waar het naartoe gaat
+  $('#bewaar').textContent = naar != null ? 'Bewaren in ' + (Math.floor(naar / 12) === nu.getFullYear() ? MAAND_L[naar % 12] : MAAND[naar % 12] + ' ' + Math.floor(naar / 12)) : F.rij ? 'Wijziging bewaren' : 'Bewaren';
   $('#rpil').hidden = !S.reis; $('#rpil').textContent = 'reis: ' + S.reis;
   setTimeout(onthoudConcept);
 }
@@ -1214,7 +1224,7 @@ function openForm(r, terug) {
   if ($('#dlg').open) return;
   if (r && r.wacht) { toast('Wacht nog op internet'); return; }
   const f = $('#frm'); f.reset();
-  F.rij = r ? r.rij : null; F.was = r ? { wie: r.wie, bedrag: r.bedrag } : null;
+  F.r = r ? { ...r } : null; F.rij = r ? r.rij : null; F.was = r ? { wie: r.wie, bedrag: r.bedrag } : null;
   F.cat = r ? r.cat || '' : ''; F.zelfCat = F.zelfMeth = !!r; F.zoek = false; F.klaar = false;
   F.status = r ? r.status || '' : (ls.get('fin-laatste-meth') || methNaam('kaart'));
   zetSoort(r && r.bedrag > 0 ? 'in' : 'uit');
@@ -1226,8 +1236,7 @@ function openForm(r, terug) {
   vulDatum();
   const c = r ? null : terug || concept(); if (c) zetConcept(c);
   $('#wis').hidden = !F.rij; $('#migreer').hidden = !(r && r.rij && !S.reis && isPend(r) && typeof r.bedrag === 'number'); $('#migreer').onclick = () => { const j = S.jaar, m = S.maand; tik(); F.klaar = true; dichtForm(); setTimeout(() => openPend(j, m, [r], true), 60); };
-  $('#bewaar').textContent = F.rij ? 'Wijziging bewaren' : 'Bewaren';
-  ZELF = false; $('#dlg').showModal(); $('#frm').scrollTop = 0;
+  ZELF = false; $('#dlg').showModal(); vulDatum(); $('#frm').scrollTop = 0;
   vulCats(); vulMeth(); soortSeg.direct(); onthoudConcept();
   if (!r) setTimeout(() => $('#bedrag').focus(), 60);
 }
@@ -1280,6 +1289,7 @@ $('#wie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventD
 $('#notitie').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bewaar(); } });
 // wegklikken: met een bedrag én een categorie (of aan/van) wordt het bewaard, anders gaat het weg
 function wegklik() {
+  if (F.bezig) return;
   if (F.rij) { dichtForm(); return; }   // een bestaande rij: wegklikken = niets veranderen
   const v = parseBedrag($('#bedrag').value);
   if (isFinite(v) && v !== 0 && (F.cat || $('#wie').value.trim())) bewaar();
@@ -1301,6 +1311,7 @@ async function bewaar() {
   const datum = $('#datum').value || vandaag(), d = new Date(datum + 'T12:00');
   const tab = S.reis || MAAND[d.getMonth()];
   const body = { jaar: S.reis ? S.jaar : d.getFullYear(), tab, datum, wie: $('#wie').value.trim(), bedrag: F.soort === 'uit' ? -Math.abs(v) : Math.abs(v), status: F.status, cat: F.cat, notitie: $('#notitie').value.trim() };
+  if (F.rij && andereMaand() != null) { verplaats(body, andereMaand()); return; }
   wisConcept(); dichtForm();
   if (F.rij) {   // een bestaande rij blijft in zijn tabblad
     Object.assign(body, { rij: F.rij, was: F.was, tab: tabNaam(), jaar: S.jaar });
@@ -1320,6 +1331,30 @@ async function bewaar() {
   const naam = body.wie || zonder(body.cat) || '';
   toast(`Bewaard: ${eur(Math.abs(body.bedrag))}${naam ? ', ' + naam : ''}` + (navigator.onLine ? '' : ' (offline)'), 5000, 'Ongedaan maken', () => ongedaan(body));
   verstuurWachtrij();
+}
+// een datum in een andere maand: de rij gaat naar dat tabblad. Eerst erbij, dan pas weg (fin-half, zoals bij migreren). Lukt het niet, dan blijft het blad open
+async function verplaats(body, doel) {
+  const j = S.jaar, m = S.maand, tab = MAAND[m], r = F.r, naarJ = Math.floor(doel / 12), K = [...$('#frm').querySelectorAll('button, input')].filter(x => !x.disabled); let fout = '';
+  F.bezig = true; K.forEach(x => { x.disabled = true; }); $('#bewaar').textContent = 'Bewaren…';
+  try {
+    if (!navigator.onLine) throw new Error('Naar een andere maand kan enkel met internet.');
+    if (wachtrij().length) { await verstuurWachtrij(); if (wachtrij().length) throw new Error('Er wacht nog een uitgave om te versturen. Probeer het zo opnieuw.'); }
+    const nog = (await api('tab', { jaar: j, tab })).rijen.find(x => x.rij === r.rij); if (!nog || nog.wie !== r.wie || nog.bedrag !== r.bedrag) throw new Error('veranderd');
+    const wie = JSON.stringify([j, tab, r.rij, r.datum, r.wie, r.bedrag, r.cat, r.notitie]); let h = ls.json('fin-half', null);
+    if (!h || h.wie !== wie) { h = { wie, uid: nieuwUid(), doel, klaar: false }; ls.set('fin-half', JSON.stringify(h)); }
+    if (h.doel !== doel) throw new Error(`Deze uitgave is al half verplaatst. Kies eerst een datum in ${maandT(h.doel)}.`);
+    if (!h.klaar) {
+      try { await api('nieuw', { jaar: naarJ }, { ...body, uid: h.uid }); }
+      catch (e) { if (!/fetch|network|Failed/i.test(e.message)) localStorage.removeItem('fin-half'); throw e; }   // zeker niet bewaard
+      h.klaar = true; ls.set('fin-half', JSON.stringify(h));
+    }
+    await api('wis', { jaar: j }, { jaar: j, tab, rij: r.rij, was: F.was }); localStorage.removeItem('fin-half');
+  } catch (e) { fout = e.message === 'veranderd' ? 'Die rij is intussen in de sheet veranderd. Sluit en probeer opnieuw.' : /fetch|network|Failed/i.test(e.message) ? 'Geen verbinding. Probeer het zo opnieuw.' : e.message; if (e.wacht) balk(e.message, !(window.FinGoogle && FinGoogle.token())); }
+  F.bezig = false; K.forEach(x => { x.disabled = false; });
+  if (fout) { F.klaar = false; vulDatum(); toast(fout, 5000); laadTab(); return; }
+  onthoud(body); dichtForm(); S.maand = doel % 12; S.catSel = ''; if (S.jaar !== naarJ) { S.jaar = naarJ; laadInfo(true); }
+  laadTab(); if (!$('#jaar').hidden) laadJaar(); toast('Verplaatst naar ' + maandT(doel));
+  try { const d = await api('tab', { jaar: j, tab }); ls.set(`fin-tab-${j}-${tab}`, JSON.stringify(d)); if (j === PEND.j && m === PEND.m) { PEND.rijen = pendRijen(d); teken(); } } catch {}
 }
 const VERSTUURD = {}, ONGEDAAN = new Set();   // uid → rij in je sheet (om nog te kunnen terugdraaien)
 async function ongedaan(body) {
