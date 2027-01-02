@@ -236,8 +236,8 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
 /* met Google: welke sheet de app gebruikt */
 #klijst { display: flex; flex-direction: column; gap: 4px; margin: 0 -8px; } .k #klijst .k-optie { min-height: 58px; padding-top: 8px; padding-bottom: 8px; white-space: normal; } #klijst .k-optie > span { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; } #klijst .k-klein { font-weight: 400; }
 
-/* pending uit de vorige maand: verhuizen of verwijderen */
-#pendmeer { width: 100%; margin-bottom: 18px; } #plijst { display: flex; flex-direction: column; } .prij { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 4px; } .prij + .prij { border-top: 1px solid var(--lijn); } .prij > span { overflow-wrap: anywhere; } .prij .a { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .prij .k-klein { grid-column: 1 / -1; } .prij > div { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 10px; } .prij .k-knop { flex: 1; } .prij .k-knop.weg { color: var(--rood); }
+/* pending uit een maand: migreren of verwijderen */
+.sect .mig { min-height: 44px; margin: -14px auto -14px -4px; padding: 0 12px; font-size: 13px; } #migreer { margin-left: auto; } #pnaar { flex: none; } #pendmeer { width: 100%; margin-bottom: 18px; } #plijst { display: flex; flex-direction: column; } .prij { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 14px 4px; } .prij + .prij { border-top: 1px solid var(--lijn); } .prij > span { overflow-wrap: anywhere; } .prij .a { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .prij .k-klein { grid-column: 1 / -1; } .prij > div { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 10px; } .prij .k-knop { flex: 1; } .prij .k-knop.weg { color: var(--rood); }
 
 /* slot */
 .gate { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; padding: 20px; overflow-y: auto; }
@@ -307,6 +307,7 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
       <button type="button" class="k-knop" id="dpil" aria-haspopup="dialog" aria-expanded="false"><span id="dlab">vandaag</span></button><input type="hidden" id="datum">
       <span class="k-klein" id="rpil" hidden></span>
       <button type="button" class="k-knop stil" id="nplus">+ Notitie</button>
+      <button type="button" class="k-knop" id="migreer" hidden>Migreren</button>
     </div>
     <label class="k-veld" id="notveld" hidden><input id="notitie" placeholder=" " enterkeyhint="done"><span>Notitie</span></label>
     <div class="acts"><button type="button" class="k-knop stil" id="wis" hidden>Verwijderen</button><button type="submit" class="k-knop hoofd" id="bewaar">Bewaren</button></div>
@@ -333,8 +334,9 @@ main { width: min(620px, 100%); margin: 0 auto; padding: 12px 16px 0; }
   <div class="sheet">
     <div class="sheet-h"><h2 id="ptitel"></h2><button type="button" class="k-knop stil rond" id="psluit" aria-label="Sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="k-klein" id="puitleg"></p>
+    <div class="k-seg" id="pnaar" role="group" aria-label="Migreren naar"></div>
     <div id="plijst"></div>
-    <div class="acts"><button type="button" class="k-knop stil" id="plater">Later</button><button type="button" class="k-knop hoofd" id="palles">Alles verhuizen</button></div>
+    <div class="acts"><button type="button" class="k-knop stil" id="plater">Later</button><button type="button" class="k-knop hoofd" id="palles">Alles migreren</button></div>
   </div>
 </dialog>
 
@@ -735,7 +737,7 @@ async function kiesSheet(l = null, jaar = 0) {
 async function sheetTwijfel() {   // meer dan één sheet voor hetzelfde jaar en nog nooit gekozen: één keer vragen
   try { const G = await laadGoogle(), t = await G.twijfel(); if (t && !document.querySelector('dialog[open]')) kiesSheet(t.lijst, t.jaar); } catch {}
 }
-$('#psluit').onclick = $('#plater').onclick = () => $('#pdlg').close(); $('#pdlg').addEventListener('click', e => { if (e.target === $('#pdlg')) $('#pdlg').close(); }); $('#palles').onclick = () => { tik(); pendDoe(PEND.rijen.slice(), true); };
+$('#psluit').onclick = $('#plater').onclick = () => $('#pdlg').close(); $('#pdlg').addEventListener('click', e => { if (e.target === $('#pdlg')) $('#pdlg').close(); }); $('#palles').onclick = () => { tik(); pendDoe(P.rijen.slice(), true); };
 function wisToestel() { try { Object.keys(localStorage).filter(k => k.startsWith('fin-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); }
 function afmelden() {
   const n = wachtrij().length, weg = wisToestel;
@@ -907,8 +909,8 @@ async function vooraf() {
   const m = S.maand === 0 ? 11 : S.maand - 1, j = S.maand === 0 ? S.jaar - 1 : S.jaar, tab = MAAND[m], key = `fin-tab-${j}-${tab}`;
   try { const d = await api('tab', { jaar: j, tab }); ls.set(key, JSON.stringify(d)); pendVan(j, m, d); } catch {}
 }
-// wat in de vorige maand nog pending staat: verhuizen naar deze maand of verwijderen
-const PEND = { j: 0, m: 0, rijen: [], bezig: false }, isNuMaand = () => !S.reis && S.jaar === nu.getFullYear() && S.maand === nu.getMonth();
+// wat in de vorige maand nog pending staat: migreren naar deze maand of verwijderen
+const PEND = { j: 0, m: 0, rijen: [] }, isNuMaand = () => !S.reis && S.jaar === nu.getFullYear() && S.maand === nu.getMonth();
 const pendT = () => `${PEND.rijen.length} pending uit ${MAAND_L[PEND.m]}`;
 function pendRijen(d) { return (d.rijen || []).filter(r => !r.start && isPend(r) && typeof r.bedrag === 'number'); }
 function pendVan(j, m, d) {
@@ -917,19 +919,28 @@ function pendVan(j, m, d) {
   if (isNuMaand()) teken();
   if (ls.get('fin-pend-gezien') !== `${j}-${m}` && isNuMaand() && $('#jaar').hidden && !document.querySelector('dialog[open]')) openPend();   // vanzelf: één keer per maand, daarna via de knop in de lijst
 }
-function openPend() { ls.set('fin-pend-gezien', `${PEND.j}-${PEND.m}`); tekenPend(); if (!$('#pdlg').open) $('#pdlg').showModal(); }
+// het venster werkt voor elke maand: P is de maand die openstaat, doel de maand waar ze naartoe gaan
+const P = { j: 0, m: 0, rijen: [], doel: 0, keuze: [], een: false, bezig: false }, nuNr = () => nu.getFullYear() * 12 + nu.getMonth(), maandT = n => MAAND_L[n % 12] + (Math.floor(n / 12) === nu.getFullYear() ? '' : ' ' + Math.floor(n / 12));
+let pSeg = null;
+function openPend(j = PEND.j, m = PEND.m, rijen = PEND.rijen, een = false) {
+  if (P.bezig) return; const n = j * 12 + m; if (n === PEND.j * 12 + PEND.m) ls.set('fin-pend-gezien', `${j}-${m}`);
+  const keuze = n < nuNr() ? [nuNr(), nuNr() + 1] : [n + 1, n + 2]; Object.assign(P, { j, m, rijen: rijen.slice(), keuze, doel: keuze[0], een });
+  $('#pnaar').replaceChildren(...keuze.map(k => { const b = el('button', null, maandT(k)); b.type = 'button'; b.dataset.n = k; b.setAttribute('aria-pressed', k === P.doel); return b; }));
+  tekenPend(); if (!$('#pdlg').open) $('#pdlg').showModal();
+  if (pSeg) pSeg.direct(); else pSeg = segment($('#pnaar'), b => { if (!P.bezig) { P.doel = +b.dataset.n; } });
+}
 function tekenPend() {
-  const naar = MAAND_L[nu.getMonth()], L = $('#plijst'); $('#ptitel').textContent = 'Nog pending uit ' + MAAND_L[PEND.m]; $('#puitleg').textContent = `Verhuis ze naar ${naar}, of verwijder wat niet doorgaat.`;
-  L.replaceChildren(...PEND.rijen.map(r => {
-    const e = el('div', 'prij'), k = el('div'), v = el('button', 'k-knop', 'Verhuizen'), w = el('button', 'k-knop weg', 'Verwijderen'); v.type = w.type = 'button';
+  const L = $('#plijst'); $('#ptitel').textContent = P.een ? 'Migreren' : `${P.j * 12 + P.m < nuNr() ? 'Nog pending' : 'Pending'} uit ${maandT(P.j * 12 + P.m)}`; $('#puitleg').textContent = P.een ? 'Kies de maand waar deze uitgave naartoe gaat.' : 'Kies een maand en migreer, of verwijder wat niet doorgaat.';
+  L.replaceChildren(...P.rijen.map(r => {
+    const e = el('div', 'prij'), k = el('div'), v = el('button', 'k-knop', 'Migreren'), w = el('button', 'k-knop weg', 'Verwijderen'); v.type = w.type = 'button';
     e.append(el('span', null, r.wie || zonder(r.cat) || 'Zonder naam'), el('span', 'a', bedragT(r.bedrag)), el('span', 'k-klein', [r.datum ? dagLabel(r.datum) : '', r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ')));
     v.onclick = () => { tik(); pendDoe([r], true); }; w.onclick = () => venster(w, 'Verwijderen?', [r.wie || zonder(r.cat), bedragT(r.bedrag)].filter(Boolean).join(', ') + ' gaat ook uit je sheet.', [['Behouden'], ['Verwijderen', () => pendDoe([r], false), 'wis']]);
     k.append(v, w); e.append(k); return e;
   }));
-  $('#palles').hidden = PEND.rijen.length < 2; $('#palles').disabled = false;
+  $('#palles').hidden = P.rijen.length < 2; $('#palles').disabled = false;
 }
 async function pendDoe(lijst, mee) {
-  if (PEND.bezig) return; PEND.bezig = true; const { j, m } = PEND, tab = MAAND[m], naarJ = nu.getFullYear(), naar = MAAND[nu.getMonth()], K = [...$('#pdlg').querySelectorAll('#plijst button, #palles')]; K.forEach(b => { b.disabled = true; }); $('#puitleg').textContent = mee ? 'Verhuizen…' : 'Verwijderen…'; let n = 0, fout = '';
+  if (P.bezig) return; P.bezig = true; const { j, m, een } = P, tab = MAAND[m], K = [...$('#pdlg').querySelectorAll('#plijst button, #pnaar button, #palles')]; let doel = P.doel; K.forEach(b => { b.disabled = true; }); $('#puitleg').textContent = mee ? 'Migreren…' : 'Verwijderen…'; let n = 0, fout = '';
   try {
     if (!navigator.onLine) throw new Error('Je bent offline. Probeer het opnieuw met internet.');
     if (wachtrij().length) { await verstuurWachtrij(); if (wachtrij().length) throw new Error('Er wacht nog een uitgave om te versturen. Probeer het zo opnieuw.'); }
@@ -937,16 +948,18 @@ async function pendDoe(lijst, mee) {
     for (const r of lijst.slice().sort((a, b) => b.rij - a.rij)) {
       const was = { wie: r.wie, bedrag: r.bedrag }, wie = JSON.stringify([j, tab, r.rij, r.datum, r.wie, r.bedrag, r.cat, r.notitie]);
       if (mee) {   // eerst erbij, dan pas weg. Loopt het tussenin mis, dan onthoudt dit toestel dat, zodat ze er niet dubbel bij komt
-        let h = ls.json('fin-half', null); if (!h || h.wie !== wie) { h = { wie, uid: nieuwUid(), klaar: false }; ls.set('fin-half', JSON.stringify(h)); }
-        if (!h.klaar) { await api('nieuw', { jaar: naarJ }, { jaar: naarJ, tab: naar, datum: r.datum || vandaag(), wie: r.wie, bedrag: r.bedrag, status: r.status, cat: r.cat, notitie: r.notitie, uid: h.uid }); h.klaar = true; ls.set('fin-half', JSON.stringify(h)); }
+        let h = ls.json('fin-half', null); if (!h || h.wie !== wie) { h = { wie, uid: nieuwUid(), doel, klaar: false }; ls.set('fin-half', JSON.stringify(h)); }
+        if (h.doel) doel = h.doel;   // al half onderweg: dezelfde maand als toen
+        const naarJ = Math.floor(doel / 12);
+        if (!h.klaar) { await api('nieuw', { jaar: naarJ }, { jaar: naarJ, tab: MAAND[doel % 12], datum: r.datum || vandaag(), wie: r.wie, bedrag: r.bedrag, status: r.status, cat: r.cat, notitie: r.notitie, uid: h.uid }); h.klaar = true; ls.set('fin-half', JSON.stringify(h)); }
       }
       await api('wis', { jaar: j }, { jaar: j, tab, rij: r.rij, was }); if (mee) localStorage.removeItem('fin-half'); n++;
     }
   } catch (e) { fout = e.message === 'veranderd' ? 'Er is intussen iets veranderd in je sheet. Vernieuwd.' : /fetch|network|Failed/i.test(e.message) ? 'Geen verbinding. Probeer het zo opnieuw.' : e.message; if (e.wacht) balk(e.message, !(window.FinGoogle && FinGoogle.token())); }
-  try { const d = await api('tab', { jaar: j, tab }); ls.set(`fin-tab-${j}-${tab}`, JSON.stringify(d)); PEND.rijen = pendRijen(d); } catch { if (!fout) PEND.rijen = PEND.rijen.filter(r => !lijst.includes(r)); }
-  PEND.bezig = false; tekenPend(); if (!PEND.rijen.length && $('#pdlg').open) $('#pdlg').close();
-  const vreemd = mee && !fout && S.info && S.jaar === naarJ && j !== naarJ && [...new Set(lijst.map(r => r.cat))].filter(c => c && !(S.info.cats || []).includes(c));
-  toast(fout || (vreemd && vreemd.length ? `Verhuisd. ${vreemd.map(zonder).join(', ')} staat nog niet bij je categorieën van ${naarJ}.` : `${n === 1 ? lijst[0].wie || 'Uitgave' : n + ' uitgaven'} ${mee ? 'verhuisd naar ' + MAAND_L[nu.getMonth()] : 'verwijderd'}`), fout || (vreemd && vreemd.length) ? 5000 : 2600);
+  try { const d = await api('tab', { jaar: j, tab }); ls.set(`fin-tab-${j}-${tab}`, JSON.stringify(d)); P.rijen = pendRijen(d).filter(r => !een || lijst.some(x => x.rij === r.rij && x.wie === r.wie && x.bedrag === r.bedrag && x.datum === r.datum)); if (j === PEND.j && m === PEND.m) PEND.rijen = pendRijen(d); } catch { if (!fout) { const over = r => !lijst.includes(r); P.rijen = P.rijen.filter(over); if (j === PEND.j && m === PEND.m) PEND.rijen = PEND.rijen.filter(over); } }
+  P.bezig = false; $('#pnaar').querySelectorAll('button').forEach(b => { b.disabled = false; }); tekenPend(); if ((!P.rijen.length || (een && !fout)) && $('#pdlg').open) $('#pdlg').close();
+  const naarJ = Math.floor(doel / 12), vreemd = mee && !fout && S.info && S.jaar === naarJ && j !== naarJ && [...new Set(lijst.map(r => r.cat))].filter(c => c && !(S.info.cats || []).includes(c));
+  toast(fout || (vreemd && vreemd.length ? `Gemigreerd. ${vreemd.map(zonder).join(', ')} staat nog niet bij je categorieën van ${naarJ}.` : `${n === 1 ? lijst[0].wie || 'Uitgave' : n + ' uitgaven'} ${mee ? 'gemigreerd naar ' + maandT(doel) : 'verwijderd'}`), fout || (vreemd && vreemd.length) ? 5000 : 2600);
   if (n || !fout) laadTab(); if (n && !$('#jaar').hidden) laadJaar();
 }
 async function laadTab() {
@@ -1071,8 +1084,9 @@ function rijEl(r) {
     el('span', 'k-klein', [r.wie ? zonder(r.cat) : '', r.notitie].filter(Boolean).join(' · ') || '\u00a0'), el('span', 'k-klein', r.wacht ? (navigator.onLine && metGoogle() ? 'nog te versturen' : 'wacht op internet') : r.status || ''));
   b.onclick = () => openForm(r); return b;
 }
-function sectie(titel, som, lst, cls = '', leeg) {
+function sectie(titel, som, lst, cls = '', leeg, migreer) {
   const h = el('div', 'sect ' + cls); h.append(el('span', null, titel), el('span', null, som));
+  if (migreer) { const b = el('button', 'k-knop stil mig', 'Migreren'); b.type = 'button'; b.onclick = () => { tik(); migreer(); }; h.children[0].after(b); }
   const box = el('div', 'rows'); lst.forEach(r => box.append(rijEl(r)));
   if (!lst.length && leeg) box.append(el('div', 'empty', leeg));
   $('#lijst').append(h, box);
@@ -1100,7 +1114,7 @@ function teken() {
   const pend = toon.filter(isPend), rest = toon.filter(r => !isPend(r));
   const vandaagL = nieuwsteEerst(rest.filter(r => r.datum === vd));
   if ((dezeMaand && !S.catSel) || vandaagL.length) sectie('Vandaag', vandaagL.length ? som(vandaagL) : '', vandaagL, 'nu', 'Nog niets vandaag.');
-  if (pend.length) sectie('Pending', som(pend), pend.slice().sort((a, b) => (a.datum || '').localeCompare(b.datum || '')), 'pend');
+  if (pend.length) sectie('Pending', som(pend), pend.slice().sort((a, b) => (a.datum || '').localeCompare(b.datum || '')), 'pend', '', !S.reis && !S.catSel && pendRijen(S.tab).length ? () => openPend(S.jaar, S.maand, pendRijen(S.tab)) : null);
   const dagen = {};
   rest.filter(r => r.datum !== vd).forEach(r => { (dagen[r.datum || ''] = dagen[r.datum || ''] || []).push(r); });
   Object.keys(dagen).sort().reverse().forEach(d => sectie(d ? dagLabel(d) : 'Zonder datum', som(dagen[d]), nieuwsteEerst(dagen[d])));
@@ -1211,7 +1225,7 @@ function openForm(r, terug) {
   $('#datum').value = r ? r.datum : standaard;
   vulDatum();
   const c = r ? null : terug || concept(); if (c) zetConcept(c);
-  $('#wis').hidden = !F.rij;
+  $('#wis').hidden = !F.rij; $('#migreer').hidden = !(r && r.rij && !S.reis && isPend(r) && typeof r.bedrag === 'number'); $('#migreer').onclick = () => { const j = S.jaar, m = S.maand; tik(); F.klaar = true; dichtForm(); setTimeout(() => openPend(j, m, [r], true), 60); };
   $('#bewaar').textContent = F.rij ? 'Wijziging bewaren' : 'Bewaren';
   ZELF = false; $('#dlg').showModal(); $('#frm').scrollTop = 0;
   vulCats(); vulMeth(); soortSeg.direct(); onthoudConcept();
